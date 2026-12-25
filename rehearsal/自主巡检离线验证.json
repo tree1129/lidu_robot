@@ -1,0 +1,165 @@
+{
+  "source": "simulation-only",
+  "trial": "lidu-5",
+  "map": "Lidu_V2_20261225_0911_4b7412",
+  "missing": [],
+  "speed_limit_m_s": 0.18,
+  "turn_limit_rad_s": 0.45,
+  "note": "仅核对软件触发。采用合成位姿和虚拟帧时间，不含语音播放、动态障碍、现场定位或实地导航耗时。无相机、扬声器或执行机构调用，未完成赛事签到。",
+  "simulated_duration_s": 826.6,
+  "finish": 826.6,
+  "simulated_distance_m": 130.686,
+  "step_count": 47,
+  "samples": 4134,
+  "arrivals": [
+    "V-T001",
+    "V-T002",
+    "V-T003",
+    "V-T004",
+    "R1",
+    "V-T005",
+    "V-T006",
+    "V-T007",
+    "P1",
+    "V-T008",
+    "V-T009",
+    "V-T010",
+    "P2",
+    "V-T011",
+    "BIN1",
+    "V-T012",
+    "V-T013",
+    "V-T014",
+    "BIKE",
+    "V-T015",
+    "P3",
+    "V-T016",
+    "V-T017",
+    "FIRE",
+    "V-T018",
+    "ROAD",
+    "V-T019",
+    "V-T020",
+    "PASS",
+    "V-T021",
+    "V-T022",
+    "V-T023",
+    "P4",
+    "V-T024",
+    "V-T025",
+    "BIN2",
+    "V-T026",
+    "V-T027",
+    "V-T028",
+    "V-T029",
+    "GREEN",
+    "V-T030",
+    "P5",
+    "V-T031",
+    "V-T032",
+    "END"
+  ],
+  "checkins": [
+    159.4,
+    258.8,
+    420.2,
+    599.4,
+    793.6
+  ],
+  "observations": [
+    {
+      "id": "BIN1",
+      "dwell_s": 6.0,
+      "virtual_frames": 10
+    },
+    {
+      "id": "BIKE",
+      "dwell_s": 6.0,
+      "virtual_frames": 10
+    },
+    {
+      "id": "FIRE",
+      "dwell_s": 6.0,
+      "virtual_frames": 10
+    },
+    {
+      "id": "ROAD",
+      "dwell_s": 6.0,
+      "virtual_frames": 10
+    },
+    {
+      "id": "BIN2",
+      "dwell_s": 6.0,
+      "virtual_frames": 10
+    },
+    {
+      "id": "GREEN",
+      "dwell_s": 6.0,
+      "virtual_frames": 10
+    }
+  ],
+  "triggered": [
+    {
+      "id": "P1",
+      "queued": 159.4,
+      "speech": "试跑，已到达一号签到点，已完成本地签到。"
+    },
+    {
+      "id": "P2",
+      "queued": 258.8,
+      "speech": "试跑，已到达二号签到点，已完成本地签到。"
+    },
+    {
+      "id": "BIN1",
+      "queued": 295.8,
+      "speech": "到达一号垃圾桶观察位，正在检查。"
+    },
+    {
+      "id": "BIKE",
+      "queued": 377.0,
+      "speech": "到达自行车观察位，正在检查。"
+    },
+    {
+      "id": "P3",
+      "queued": 420.2,
+      "speech": "试跑，已到达三号签到点，已完成本地签到。"
+    },
+    {
+      "id": "FIRE",
+      "queued": 466.2,
+      "speech": "到达灯杆观察位，正在检查。"
+    },
+    {
+      "id": "ROAD",
+      "queued": 521.2,
+      "speech": "到达道路观察位，正在检查。"
+    },
+    {
+      "id": "P4",
+      "queued": 599.4,
+      "speech": "试跑，已到达四号签到点，已完成本地签到。"
+    },
+    {
+      "id": "BIN2",
+      "queued": 658.0,
+      "speech": "到达二号垃圾桶，正在检查。请及时清运垃圾，防止满溢。"
+    },
+    {
+      "id": "GREEN",
+      "queued": 756.2,
+      "speech": "到达绿化带，正在检查。请留意黑色异物。"
+    },
+    {
+      "id": "P5",
+      "queued": 793.6,
+      "speech": "试跑，已到达五号签到点，已完成本地签到。"
+    },
+    {
+      "id": "END",
+      "queued": 826.6,
+      "speech": "已到达终点，五个签到点已完成本地签到，本轮试跑结束。"
+    }
+  ],
+  "playback_receipts": 0,
+  "hardware_used": false
+}

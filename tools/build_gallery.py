@@ -31,9 +31,9 @@ def records():
                         item.update(speech=data['speech'], note=row['播放完成时间'] + '  机载播放完成',
                                     receipt=receipt.relative_to(FIELD).as_posix())
                 else:
-                    item.update(time=row['文件记录时间（北京时间）'], title=row['操作标签'],
+                    item.update(time=row['文件记录时间（北京时间）'], title=row['操作标签'] if row['按键'] else '独立拍照',
                                 point=row['点位编号'], speech=row['对应固定文案（无逐张播放回执）'],
-                                note='手动按键文案，无逐张播放回执。' if row['按键'] else '只拍照，未触发播报。')
+                                note='点位键对应文案，未保存本次播放回执。' if row['按键'] else '只拍照，未触发播报。')
                     if '需复核' in row['复核提示']:
                         item['warning'] = row['复核提示']
                 yield item
@@ -77,7 +77,7 @@ footer{margin:16px 0} [hidden]{display:none!important}
 <div class="action"><button id="speak" disabled>试听文案</button><small id="status"></small></div></section></article>
 <aside id="list" aria-label="照片时间线"></aside>
 </div>
-<footer>上午记录来自建图采样，下午点位采用手动按键标签。标签不代表自动识别结果或签到成功。可用键盘左右键切换照片。<br>试听仅使用本机中文合成语音，非现场录音。此页不连接机器人。</footer>
+<footer>上午记录来自建图采样，下午点位标签由现场人员选择。标签不代表自动识别结果或签到成功。可用键盘左右键切换照片。<br>试听仅使用本机中文合成语音，非现场录音。此页不连接机器人。</footer>
 </main>
 <script>
 const records = __DATA__;
