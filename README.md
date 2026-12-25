@@ -4,6 +4,10 @@ BSD 动力参赛队基于维他动力 Vbot 开发的商业综合体自主巡检�
 
 [自主巡检路线与播报](route/README.md) · [离线验证结果](rehearsal/自主巡检离线验证.json) · [现场相册与回执](field/README.md) · [实测报告 PDF](field/巡检流程与实测记录.pdf) · [程序说明](vbot_patrol/README.md)
 
+[![V2 自主巡检参考路线，从右侧起点经坡底和 P1 至 P5 到达左上方终点](route/v2-patrol-map.png)](route/v2-patrol-map.png)
+
+**V2 巡检路线**　起点 → 坡底 → P1 → P2 → P3 → P4 → P5 → 终点。紫色虚线为规划路线，点击图片可查看原图。
+
 ## 自主巡检流程
 
 | 阶段 | 程序行为 |
