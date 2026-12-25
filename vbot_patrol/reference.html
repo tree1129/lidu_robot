@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>丽都 · 跨地图采点</title>
+<style>body{background:#eff4f4;color:#16353a;font:15px/1.6 system-ui;padding:12px}main{max-width:1300px;margin:auto}section{display:grid;grid-template-columns:1fr 330px;gap:20px}article,aside{background:white;border-radius:16px;padding:20px;min-width:0}#view{overflow:auto;max-height:65vh}canvas{display:block;cursor:crosshair;width:100%;image-rendering:pixelated}button,input,select{padding:8px;border-radius:6px;border:1px solid #a3b9b9;margin:4px 0}button{background:#116361;color:white;cursor:pointer}input{width:86px}small{color:#526f73}#list{font:14px/1.7 monospace;white-space:pre-wrap}</style>
+<main><h1>跨地图采点</h1><p id="summary"></p><section><article><div id="view"><canvas id="map"></canvas></div><button id="increase">放大</button> <button id="decrease">缩小</button> <span id="xy"></span></article>
+<aside><b>在图上点击地标或路线点</b><p>用同一处墙角、柱脚等固定参照。最后一对留作独立检验，至少采四对，分布在不同弯道。</p>
+<select id="mode"><option value="pair">公共地标 · 填 Vbot 坐标</option><option value="point">旧图路线点 · 填编号和朝向</option></select><br>
+<input id="a" placeholder="Vbot X (m)"> <input id="b" placeholder="Vbot Y (m)"><br><button id="save">加入</button> <button id="undo">撤回</button> <button id="download">导出对齐输入</button>
+<div id="list"></div><small>只用于赛前核对。绿色为离线规划参考，实际导航使用 Vbot 本机地图。</small></aside></section></main>
+<script id="payload" type="application/json">MAP_PAYLOAD</script>
+<script>
+const $=i=>document.getElementById(i),doc=JSON.parse($('payload').textContent),m=doc.meta,[x0,y0,r]=m.origin,c=Math.cos(r),s=Math.sin(r),res=m.resolution,canvas=$('map'),g=canvas.getContext('2d'),im=new Image(),entries=[];
+let hit,zoom=100;canvas.width=m.w;canvas.height=m.h;
+$('summary').textContent=m.w+' × '+m.h+' 像素　·　'+res+' 米/像素　·　路径 '+(doc.meters??'未加载')+' 米';
+function draw(){g.drawImage(im,0,0);g.strokeStyle='#008676';g.lineWidth=Math.max(1,m.w/400);g.beginPath();for(let p of doc.path)g.lineTo(...p);g.stroke();
+ for(let e of entries.concat(hit?[{pos:hit}]:[])){g.fillStyle=e.pos===hit?'#eb5211':'#0b6097';g.beginPath();g.arc(...e.pos.slice(0,2),Math.max(2,m.w/260),0,Math.PI*2);g.fill()}
+ $('list').textContent=entries.map(e=>e.title).join('\n')}
+im.onload=draw;im.src=doc.png;
+canvas.onclick=e=>{let q=canvas.getBoundingClientRect(),u=Math.floor((e.clientX-q.left)*m.w/q.width),v=Math.floor((e.clientY-q.top)*m.h/q.height),x=(u+.5)*res,y=(m.h-v-.5)*res;hit=[u,v,x0+c*x-s*y,y0+s*x+c*y];$('xy').textContent='旧图坐标 '+hit.slice(2).map(v=>v.toFixed(3)).join(', ');draw()};
+$('mode').onchange=()=>{let p=$('mode').value==='pair';$('a').value=$('b').value='';$('a').placeholder=p?'Vbot X (m)':'编号';$('b').placeholder=p?'Vbot Y (m)':'朝向 (度)'};
+$('save').onclick=()=>{let a=$('a').value.trim(),b=$('b').value.trim(),pair=$('mode').value==='pair';if(!hit||!a||!b||!isFinite(+b)||(pair&&!isFinite(+a)))return alert('先选位置并填写两个输入框');let [x,y]=hit.slice(2);entries.push({pos:hit,title:(pair?'地标 ':'路线 ')+x.toFixed(2)+','+y.toFixed(2)+' → '+a+','+b,...(pair?{pair:[[x,y],[+a,+b]]}:{point:{id:a,x,y,yaw:+b}})});hit=null;$('mode').onchange();draw()};
+$('undo').onclick=()=>{entries.pop();draw()};$('increase').onclick=()=>canvas.style.width=(zoom=Math.min(1000,zoom*1.5))+'%';$('decrease').onclick=()=>canvas.style.width=(zoom=Math.max(100,zoom/1.5))+'%';
+$('download').onclick=()=>{let a=document.createElement('a'),d={pairs:entries.filter(e=>e.pair).map(e=>e.pair),points:doc.points.concat(entries.filter(e=>e.point).map(e=>e.point))};a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)]));a.download='anchors.json';a.click()}
+</script></html>

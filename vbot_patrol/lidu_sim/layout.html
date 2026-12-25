@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>丽都巡检模拟地图 · Vbot</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#123b40;--dim:#587273;--jade:#006e62;--fog:#edf3ee;--rule:#dce6df;--purple:#825497;--gold:#b24b16;--blue:#2058a0}
+body{margin:0;background:var(--fog);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1250px;margin:auto;padding:20px 30px 32px}
+header,.row,.buttons,.player,.leg,.tabs,.numbergrid,.band{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{margin-bottom:18px}
+h1,h2,p{margin:0}h1{font-size:26px;line-height:1.25;letter-spacing:.02em}
+h2{font-size:21px;line-height:1.4}small,.sub,details,p{font-size:14px;color:var(--dim)}
+small{font-size:13px}header .row{gap:14px}.sub{font-size:13px;margin-top:3px}
+.logo{width:44px;height:44px;border-radius:13px;background:var(--jade);display:grid;place-items:center}
+.limit{padding:7px 12px;background:#e3ebe3;border-radius:9px;font-size:13px;font-weight:600;color:#436359}
+.layout{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(365px,1fr);gap:18px;align-items:start}
+.panel{border:1px solid var(--rule);background:#fff;border-radius:18px;min-width:0;box-shadow:0 2px 5px #14362e03}
+.map{overflow:hidden}
+.tabs{padding:12px 15px;gap:6px;border-bottom:1px solid var(--rule)}
+button,select{cursor:pointer;border:1px solid transparent;background:transparent;border-radius:9px;color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:7px 11px}
+button:hover,select:hover{background:#eaf3ef}
+button:focus-visible,select:focus-visible,summary:focus-visible,.station:focus-visible{outline:3px solid #51a69d;outline-offset:1px}
+button:disabled{opacity:.35;cursor:default}
+.tabs button{font-weight:550;color:#597574}
+.tabs button[aria-pressed=true]{background:#dff0e9;color:#006558;font-weight:700}
+#expand{margin-left:auto;line-height:1;display:flex;align-items:center;gap:7px}
+.frame{position:relative;background:#f7f9f4;display:grid;place-items:center;overflow:hidden;touch-action:manipulation}
+.frame>svg{display:block;width:100%;height:clamp(530px,calc(100svh - 225px),805px);max-height:calc((100vw - 480px)*1.333);overflow:hidden}
+.station{cursor:pointer;pointer-events:bounding-box}.station:hover{filter:drop-shadow(0 1px 3px #16786466)}
+#pointer{pointer-events:none}#pointer:not(.moving) #dog{display:none}#pointer.moving #ring{opacity:.28}
+.leg{justify-content:center;gap:19px;padding:12px 4px;font-size:13px;border-top:1px solid var(--rule);font-weight:500;color:#415e61;flex-wrap:wrap}
+.leg span{display:flex;align-items:center;gap:6px}
+.dot{width:11px;height:11px;display:inline-block;border-radius:10px;border:2px solid var(--blue)}
+.dot.alarm{border-radius:2px;background:var(--gold);border:none;transform:rotate(45deg);width:10px;height:10px}
+.dot.unk{border-style:dashed;border-color:var(--purple)}.dot.line{width:14px;border:0;height:4px;background:var(--jade)}
+aside{display:grid;gap:14px;min-width:0}
+.run{padding:19px 22px 18px}
+.numbergrid{gap:0;margin-bottom:16px}
+.numbergrid>div{flex:1;min-width:0;border-left:1px solid var(--rule);padding-left:7%}
+.numbergrid>div:first-child{border:0;padding:0;flex:1.25}
+.numbergrid b{font-size:25px;font-weight:700;line-height:1.2;display:block;margin-top:4px}
+.numbergrid i{font-size:15px;color:var(--dim);font-weight:500;font-style:normal}
+.player{gap:6px;margin-top:8px}.player button,.player select{padding:9px 11px}
+#play{background:var(--jade);color:#fff;min-width:116px;display:flex;align-items:center;justify-content:center;gap:9px}
+#play:hover{background:#06584e}
+.voice{border-top:1px solid var(--rule);margin-top:14px;padding-top:12px}
+.voice .row{gap:7px;flex-wrap:wrap}
+.voice button{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-color:var(--rule);font-size:13px}
+#voiceToggle[aria-pressed=true]{background:#e3f2ec;color:var(--jade);border-color:transparent}
+#voiceToggle[aria-pressed=false] .sound{display:none}
+#voiceHint{flex:1;min-width:115px;font-size:12px}
+#voiceLine{margin-top:8px;font-size:14px;font-weight:550;color:var(--ink)}
+select{appearance:auto;border:1px solid var(--rule);margin-left:auto}
+input[type=range]{width:100%;accent-color:var(--jade);margin:5px 0;cursor:pointer;height:15px}
+#time,#endTime{font:600 13px ui-monospace,monospace;color:var(--dim)}
+#phase{font-size:13px;color:var(--jade);font-weight:600}
+.look{padding:17px 21px 18px}
+.kind{font-size:12px;font-weight:650;letter-spacing:.05em;border-radius:6px;padding:4px 8px;background:#e5f1ed;color:var(--jade)}
+.kind.check{color:var(--blue);background:#ebf1fb}.kind.look{color:var(--gold);background:#fdf0e7}.kind.unknown{color:var(--purple);background:#f4edf7}
+.split{display:grid;grid-template-columns:37% 1fr;gap:18px;margin-top:14px;align-items:start}
+#photo{padding:0;display:block;border:none;background:#163738;position:relative;width:100%;overflow:hidden;aspect-ratio:0.77;border-radius:11px}
+#photo img{width:100%;height:100%;object-fit:cover;display:block}#stamp{position:absolute;bottom:8px;left:8px;padding:3px 7px;font:12px ui-monospace,monospace;background:#102323c9;color:white;border-radius:5px}
+#photo::after{content:'↗';position:absolute;right:10px;bottom:6px;color:white;font-size:16px}
+#photo:disabled{opacity:1;background:#f0e8f5;color:var(--purple);font-size:28px}
+#photo:disabled::after{display:none}
+#face{font-weight:650;margin:3px 0 6px;font-size:16px}
+#note{line-height:1.6;font-size:14px;color:#425f60}
+.facts{display:grid;gap:5px;margin-top:11px;padding-top:9px;border-top:1px solid var(--rule)}
+.facts .row{font-size:13px;flex-wrap:wrap;gap:0 8px}.facts b{font-weight:600}
+#marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+#marks button{font-size:12px;font-weight:600;background:#eff3f1;border:1px solid transparent;padding:5px 8px;border-radius:6px}
+#marks button.check{color:var(--blue);background:#edf3fb}#marks button.look{color:var(--gold);background:#fff2e9}#marks button.unknown{color:var(--purple);border:1px dashed #b690c4;background:#faf6fc}
+#marks button.on{border-color:currentColor;box-shadow:inset 0 0 0 .5px currentColor}
+#marks button:hover{filter:brightness(.94)}
+#legendNote{font-size:13px;color:var(--dim);margin:9px 0 0}
+details{padding:13px 19px}summary{font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}details p{margin:10px 0}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:5px 0;border-bottom:1px solid var(--rule)}td:first-child,th:first-child{text-align:left}
+footer{font-size:13px;color:#5c7470;margin-top:13px}
+dialog{border:none;padding:0;border-radius:16px;background:#fff;color:var(--ink);max-height:94svh;max-width:94vw}
+dialog::backdrop{background:#0923269c}dialog .row{padding:10px 16px}dialog img{display:block;max-height:78svh;max-width:88vw}
+body.large{overflow:hidden}.large .map{position:fixed;inset:8px;z-index:5;display:grid;grid-template-rows:auto 1fr auto;box-shadow:0 0 0 24px #e6efeb}.large .frame>svg{height:100%;max-height:calc(100svh - 125px);width:100%}
+@media(max-width:990px){main{padding:15px}.layout{gap:12px;grid-template-columns:minmax(0,1.05fr) minmax(340px,1fr)}.split{gap:12px}.look,.run{padding:14px}.leg{gap:12px}.tabs{padding:9px 6px;gap:1px}.tabs button{padding:8px 7px;font-size:13px}.numbergrid b{font-size:21px}.frame>svg{max-height:unset;height:auto}.layout .map{position:sticky;top:10px}.large .layout .map{position:fixed}.limit{font-size:12px}}
+@media(max-width:760px){main{padding:12px 10px}header{margin:0 0 12px;flex-wrap:wrap}h1{font-size:21px}.logo{height:36px;width:36px}.sub{font-size:12px}.layout{display:flex;flex-direction:column}.layout .map{position:static;width:100%}.limit{padding:4px 7px}.leg{font-size:12px;gap:11px}.player button,.player select{padding:8px}.layout aside{width:100%}.frame>svg{max-height:73svh}.large .layout .map{width:auto}.split{grid-template-columns:34% 1fr}.numbergrid>div{padding-left:5%}.numbergrid>div:first-child{flex:1.25}.tabs button{font-size:12px}#note{font-size:13px}#play{min-width:96px}#expand{gap:3px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="row"><div class="logo"><svg width="29" height="29" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2.6"><path d="M20 24H7V6H23"/><circle cx="20" cy="24" r="3.5" fill="#006e62"/><circle cx="23" cy="6" r="3.5" fill="#006e62"/></svg></div>
+<div><h1>丽都巡检模拟地图</h1><div class="sub">维景酒店后侧长廊 · 黄色路段 · Vbot</div></div></div>
+<span class="limit">离线演练　/　不连接真机</span></header>
+<div class="layout">
+<div class="map panel">
+<div class="tabs" aria-label="地图图层">
+<button data-layer="drawing" aria-pressed="true">模拟路线</button>
+<button data-layer="original" aria-pressed="false">原图叠加</button>
+<button data-layer="raster" aria-pressed="false">占据栅格</button>
+<button id="expand"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 6V1H6M10 1H15V6M15 10V15H10M6 15H1V10"/></svg><span>放大</span></button>
+</div>
+<div class="frame">MAP_INLINE</div>
+<div class="leg"><span><i class="dot line"></i>巡检线</span><span><i class="dot"></i>签到点</span><span><i class="dot alarm"></i>观察位</span><span><i class="dot unk"></i>P3 暂定</span></div>
+</div>
+<aside>
+<div class="run panel">
+<div class="numbergrid"><div><small>中心线里程</small><b><span id="distance">0.0</span><i> / 120 m</i></b></div><div><small>模拟签到</small><b><span id="hits">0</span><i> / 5</i></b></div><div><small>观察停留</small><b><span id="looks">0</span><i> / 6</i></b></div></div>
+<div class="row"><span id="time">00:00</span><span id="phase"></span><span id="endTime"></span></div>
+<input id="seek" type="range" aria-label="模拟时间" min="0" step=".05" value="0">
+<div class="player"><button id="play"><span>▶</span> 开始演练</button><button id="reset">复位</button><select id="speed" aria-label="回放倍速"><option value="1">1 倍速</option><option value="5">5 倍速</option><option value="10">10 倍速</option><option value="20" selected>20 倍速</option><option value="40">40 倍速</option></select></div>
+<div class="voice">
+<div class="row">
+<button id="voiceToggle" aria-pressed="true" aria-label="到点播报"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h3l5-4v14l-5-4H2z"/><path class="sound" d="M13 7a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg><span id="voiceLabel">到点播报</span></button>
+<small id="voiceHint"></small><button id="voiceTest">试听</button>
+</div>
+<p id="voiceLine" role="status"></p>
+</div>
+</div>
+<div class="look panel">
+<div class="row"><div class="buttons"><h2 id="title">起点</h2><span class="kind" id="type"></span></div><small id="idx"></small></div>
+<div class="split">
+<button id="photo" aria-label="查看现场原帧"><img id="still" alt=""><span id="stamp"></span></button>
+<div><div id="face"></div><p id="note"></p><div class="facts">
+<div class="row"><small>参考里程</small><b id="station"></b></div>
+<div class="row"><small>模拟停留</small><b id="stay"></b></div>
+<div class="row"><small>模拟坐标 / 米</small><b id="xy"></b></div>
+</div></div>
+</div>
+<div id="marks" aria-label="选择站点"></div>
+<p id="legendNote"></p>
+</div>
+<details class="panel"><summary>距离依据与模拟假设</summary>
+<p>按你提供的局部图描绘黄色通道。未标单位的四段尺寸按毫米试算，再按比例分配到规则正文约 120 米的路线。原图按原方向显示，未确定正北。</p>
+<table><thead><tr><th>分段</th><th>图中数字</th><th>模拟长度</th></tr></thead>
+<tbody><tr><td>起点至坡底</td><td>20399</td><td>19.1 m</td></tr><tr><td>坡底至桶站 ①</td><td>31534</td><td>29.6 m</td></tr><tr><td>桶站 ① 至右弯</td><td>45252</td><td>42.4 m</td></tr><tr><td>右弯至终点</td><td>30862</td><td>28.9 m</td></tr><tr><th>合计</th><th>约 128.05 m</th><th>120.0 m</th></tr></tbody></table>
+<p>图中只有起点、第一处垃圾桶和终点等少数参照。录像用于推断动作顺序和观察朝向，地贴没有对应的实测坐标。P3 暂定在 65 米，需现场确认。观察位的橙色标记代表相机停留位置。</p>
+<p>假设通道宽约 3.3–4.9 米，按前方三个黄黑障碍物、左侧可通行模拟绕行。图内绿化、建筑轮廓、柱脚与转弯半径仅作示意。</p>
+<p>以 0.24 米/秒作恒速模拟，含绕行约 121.2 米。时间轴含模拟停留，未计入实际转身、坡道、人流及通信延迟。签到与停留计数仅代表模拟过程，不能预测成绩。</p>
+<p>到点播报使用本机普通话语音。模拟停留完成后播放，读完继续计时，静音时只显示字幕。暂停后可选择点位试听，拖动时间轴或跳转不会自动发声。观察位只提示检查，不代表识别到异常。</p>
+</details>
+</aside></div>
+<footer>依据为局部截图、比赛规则图 2 及现场录像。仅供赛前推演，禁止作为真机定位图或运动指令。</footer>
+</main>
+<dialog id="modal"><div class="row"><b id="caption"></b><button id="close">关闭 ×</button></div><img id="full" alt="勘查录像画面"></dialog>
+<script type="application/json" id="payload">ROUTE_DATA</script>
+<script>
+const $=id=>document.getElementById(id),put=(id,t)=>$(id).textContent=t;
+const data=JSON.parse($('payload').textContent),steps=data.nodes,points=data.route,photos=data.photos;
+const fmt=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':');
+const shortNames=['起点','坡底','P1','P2','桶①','单车','P3 ?','灯杆','路障','绕行','P4','右弯','桶②','绿化','P5','终点'];
+let layer='drawing',current=-1,t=0,playing=false,last=null,job=0;
+const lines={
+ S:'丽都巡检模拟演练，准备出发。',
+ END:'已到达终点，本轮巡检结束。'
+};
+Array.from('一二三四五').forEach((num,i)=>{
+ lines['P'+(i+1)]='已到达'+num+'号签到点，已完成本地签到。'+(i===2?'此处为模拟暂定点。':'');
+});
+for(const [id,name] of Object.entries({BIN1:'一号垃圾桶',BIN2:'二号垃圾桶',BIKE:'自行车',FIRE:'灯杆',ROAD:'道路',GREEN:'绿化带'})){
+ lines[id]='到达'+name+'观察位，正在检查。';
+}
+const cues=steps.filter(n=>n.leave>0&&lines[n.id]);
+const synth=window.speechSynthesis;
+let localVoice=null,speechOn=true,utterance=null,deadline,spokenLine='',voiceError='';
+function voiceControls(){
+ const on=speechOn&&!!localVoice;
+ $('voiceToggle').disabled=!localVoice;
+ $('voiceToggle').setAttribute('aria-pressed',String(on));
+ $('voiceToggle').title=on?'静音，保留字幕':'开启本机到点播报';
+ put('voiceLabel',on?'到点播报':'已静音');
+ put('voiceHint',!localVoice?'未找到本机普通话语音，仅显示字幕':voiceError||
+     (utterance?'本机正在播报':on?'本机发声，播完继续演练':'演练仅显示字幕'));
+ $('voiceTest').disabled=playing||!spokenLine||!localVoice;
+ put('voiceTest',utterance&&!playing?'停止':'试听');
+}
+function detectVoices(){
+ const list=synth&&window.SpeechSynthesisUtterance?synth.getVoices():[];
+ const mandarin=list.filter(v=>v.localService&&/^(zh|cmn)([-_](CN|Hans|TW|Hant)\b|$)/i.test(v.lang));
+ localVoice=mandarin.find(v=>/Tingting|婷婷/i.test(v.name))||
+    mandarin.find(v=>/CN|Hans/i.test(v.lang))||mandarin[0];
+ voiceControls();
+}
+function caption(node){
+ spokenLine=lines[node.id]||'';
+ put('voiceLine',spokenLine||'途经点，无需播报。');
+ voiceControls();
+}
+function silence(){
+ if(!utterance)return;
+ utterance=null;
+ clearTimeout(deadline);
+ synth.cancel();
+ last=null;
+ voiceControls();
+}
+function speakLine(){
+ silence();
+ if(!spokenLine||!localVoice)return;
+ const u=new SpeechSynthesisUtterance(spokenLine);
+ u.lang=localVoice.lang;u.voice=localVoice;u.rate=1.12;
+ utterance=u;voiceError='';voiceControls();
+ const finish=failed=>{
+  if(utterance!==u)return;
+  utterance=null;clearTimeout(deadline);last=null;
+  if(failed){
+   speechOn=false;
+   voiceError='未能发声，已改为字幕。可点试听重试。';
+   synth.cancel();
+  }
+  voiceControls();
+ };
+ u.onend=()=>finish(false);
+ u.onerror=()=>finish(true);
+ deadline=setTimeout(()=>finish(true),12000);
+ try{synth.speak(u)}catch{finish(true)}
+}
+$('voiceToggle').onclick=()=>{
+ speechOn=!speechOn;voiceError='';
+ if(!speechOn)silence();
+ voiceControls();
+};
+$('voiceTest').onclick=()=>utterance?silence():speakLine();
+if(synth)synth.addEventListener('voiceschanged',detectVoices);
+detectVoices();caption(steps[0]);
+const btns=steps.map((p,i)=>{
+ const b=document.createElement('button');b.textContent=shortNames[i];b.className=p.id==='P3'?'unknown':p.type;b.title=p.name;b.onclick=()=>jump(i);$('marks').append(b);return b;
+});
+function fill(i){
+ const n=steps[i];current=i;
+ btns.forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',String(i===j))});
+ put('title',n.name);put('idx',String(i+1).padStart(2,'0')+' / '+steps.length);
+ put('type',n.id==='P3'?'待确认':({check:'签到点',look:'观察位',via:'途经点',terminal:'起终线'}[n.type]));
+ $('type').className='kind '+(n.id==='P3'?'unknown':n.type);
+ put('face',n.face);put('note',n.note);put('station',n.s.toFixed(1)+' m');
+ put('stay',n.dwell?n.dwell+' 秒':'—');put('xy','('+n.x.toFixed(1)+', '+n.y.toFixed(1)+')');
+ let photo=$('photo');photo.disabled=!photos[n.id];$('still').style.display=photo.disabled?'none':'block';
+ if(!photo.disabled){$('still').src=photos[n.id];$('still').alt=n.name+' 录像帧';put('stamp','约 '+fmt(n.sec))}
+ else{put('stamp','暂无对应原帧');$('still').removeAttribute('src')}
+}
+function choose(x){
+ let lo=0,hi=points.length-1;
+ while(lo<hi-1){let m=(lo+hi)>>1;if(points[m][1]<=x)lo=m;else hi=m}
+ let a=points[lo],b=points[hi],u=Math.max(0,Math.min(1,(x-a[1])/(b[1]-a[1]||1))),k=layer==='original'?4:2;
+ const lerp=j=>a[j]+(b[j]-a[j])*u;
+ return [lerp(0),lerp(k),lerp(k+1),Math.atan2(b[k+1]-a[k+1],b[k]-a[k])*180/Math.PI];
+}
+function render(){
+ let i=steps.findIndex(n=>t<=n.leave+.00001);if(i<0)i=steps.length-1;
+ let n=steps[i],a=steps[Math.max(i-1,0)],travel=t<n.at,s=(travel?(t-a.leave)/(n.at-a.leave):1);
+ let d=a.distance+(n.distance-a.distance)*s;
+ let [metres,x,y,theta]=choose(d);
+ if(current!==i)fill(i);
+ $('pointer').setAttribute('transform','translate('+x+' '+y+')');
+ $('pointer').classList.toggle('moving',playing||travel);
+ $('dog').setAttribute('transform','rotate('+(travel?theta:-n.yaw)+')');
+ put('distance',metres.toFixed(1));put('time',fmt(Math.round(t)));$('seek').value=t;
+ put('hits',steps.filter(p=>p.type==='check'&&p.leave<=t).length);
+ put('looks',steps.filter(p=>p.type==='look'&&p.leave<=t).length);
+ let status=t===0?'起点待发':t>=data.total?'已到终点':(travel?'前往':'停留于')+' · '+shortNames[i];
+ put('phase',status);
+}
+function stop(){
+ playing=false;cancelAnimationFrame(job);last=null;silence();
+ $('play').innerHTML='<span>▶</span> '+(t>=data.total?'再演练一次':t>0?'继续演练':'开始演练');
+ render();voiceControls();
+}
+function tick(now){
+ if(!playing)return;
+ if(!utterance){
+  const next=Math.min(data.total,t+(last===null?0:now-last)*Number($('speed').value)/1000);
+  const reached=cues.find(n=>n.leave>t&&n.leave<=next);
+  t=reached?reached.leave:next;last=now;render();
+  if(reached){
+   caption(reached);
+   if(speechOn)speakLine();
+  }
+  if(t>=data.total&&!utterance)return stop();
+ }
+ job=requestAnimationFrame(tick);
+}
+function jump(i){
+ t=steps[i].leave;stop();caption(steps[i]);
+ if(innerWidth<760)$('title').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+$('play').onclick=()=>{
+ if(playing)return stop();
+ silence();detectVoices();
+ if(t>=data.total){t=0;caption(steps[0])}
+ playing=true;voiceControls();
+ $('play').innerHTML='<span>Ⅱ</span> 暂停演练';job=requestAnimationFrame(tick);
+};
+$('reset').onclick=()=>{t=0;stop();caption(steps[0])};
+$('seek').max=data.total;
+$('seek').oninput=e=>{
+ t=Number(e.target.value);stop();
+ caption(cues.filter(n=>n.leave<=t).pop()||steps[0]);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||utterance))stop()});
+put('endTime',fmt(Math.round(data.total)));
+document.querySelectorAll('.station').forEach(el=>{const idx=steps.findIndex(p=>p.id===el.dataset.key);el.onclick=()=>jump(idx);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jump(idx)}}});
+function switchTo(name){
+ layer=name;
+ document.querySelectorAll('[data-layer]').forEach(b=>{const active=layer===b.dataset.layer;b.setAttribute('aria-pressed',String(active));$(b.dataset.layer).style.display=active?'':'none'});
+ put('legendNote',({drawing:'点击地图点位查看参考画面。回放中显示下一站的资料。',original:'绿虚线沿黄色段描绘。紫色实心圆是原图指示牌，蓝色通道不计入巡检。',raster:'白色为假定通道，黑色为障碍或边界，灰色为未知。每格 5 厘米。'})[layer]);render();
+}
+document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>switchTo(b.dataset.layer));
+$('expand').onclick=()=>{let large=document.body.classList.toggle('large');$('expand').querySelector('span').textContent=large?'还原':'放大'};
+document.onkeydown=e=>{if(e.key==='Escape'&&document.body.classList.contains('large'))$('expand').click()};
+$('photo').onclick=()=>{stop();let p=steps[current];$('full').src=photos[p.id];put('caption',p.name+' · 约 '+fmt(p.sec));$('modal').showModal()};
+$('close').onclick=()=>$('modal').close();
+switchTo(layer);
+</script></body></html>

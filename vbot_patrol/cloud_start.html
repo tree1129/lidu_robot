@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大头 · 实时点云与起点</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.5 -apple-system,'PingFang SC',sans-serif;background:#eef3ef;color:#163d40;margin:auto;max-width:1400px;padding:20px}
+header,nav,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:18px}small,footer{color:#567376}
+header{margin:0 0 18px}.tag{background:#ffedcc;color:#863e0c;border-radius:12px;padding:10px 15px;font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) 342px;gap:16px}
+article,section{background:white;border:1px solid #d2e2dc;border-radius:18px;overflow:hidden}
+section{padding:17px;display:grid;gap:12px}aside{display:flex;flex-direction:column;gap:12px}nav,footer{padding:12px 15px}
+canvas{background:#102832;display:block;touch-action:none;width:100%;height:clamp(440px,66vh,830px);cursor:crosshair}
+button,a,input{font:inherit;border:1px solid #cbdfd9;border-radius:10px;padding:8px 11px;background:white;color:#006e63;cursor:pointer;font-weight:600;text-decoration:none}
+button:hover,a:hover{border-color:#006e63}button:disabled{opacity:.45;cursor:default}.primary{background:#007267;color:white;border:0;width:100%;padding:11px}
+pre{font:13px/1.5 ui-monospace,monospace;color:#20635f;margin:0;background:#f1f6f3;border-radius:12px;padding:10px}
+b{font-size:19px}input{width:94px}p{font-size:14px}#msg{color:#885200}
+@media(max-width:880px){body{padding:10px}main{grid-template-columns:1fr}canvas{height:54vh;min-height:360px}}
+nav button,footer a,.tools button{font-size:14px;padding:8px 12px}button[aria-pressed=true]{background:#d9f1e9;border-color:#9ecbc0}
+.tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:0 15px 12px}.tools small{margin-left:auto}
+#brush[aria-pressed=true]{color:#853a07;border-color:#e3a958;background:#fff0d9}
+#hint{background:#193640;color:#cde2e3;padding:9px 15px;font-size:13px}
+#stamp{font:13px ui-monospace,monospace;color:#446561}
+#save{margin-top:3px}canvas{height:clamp(405px,60vh,780px)}
+@media(max-width:720px){#stamp{display:none}nav button,.tools button{font-size:13px;padding:7px}.tools small{margin:0}canvas{height:54vh}}
+</style><header><div><h1>实时点云与起点</h1><small>丽都巡检　/　大头　/　V2　·　机身坐标以米为单位</small></div><div class="tag" id="status">等候点云 · 无运动控制</div></header>
+<main><article><nav><div><button id="all">全程</button> <button id="middle">长廊</button> <button id="home">起点</button> <button id="add">＋</button> <button id="sub">－</button></div><button id="high">显示高层</button><span id="stamp"></span></nav>
+<div class="tools"><button id="clean" aria-pressed="true">清理图</button><button id="raw">原图</button><button id="diff">显示差异</button><button id="brush" aria-pressed="false">擦除杂点</button><button id="undo" disabled>撤销</button><small id="hiddenCount"></small></div>
+<canvas id="view" aria-label="V2 实时点云和起点选择地图"></canvas><div id="hint"></div><footer><span>● 青色 点云　▪ 灰色 栅格　➤ 金色 机身　◎ 粉色 默认起点</span><span>点选起点 · 拖动平移 · 滚轮缩放</span></footer></article>
+<aside><section><div class="line"><h2 id="from">雷达配准</h2><small id="battery"></small></div><div class="line"><div><small>距默认起点</small><br><b id="dist">—</b></div><div><small>朝向差</small><br><b id="angle">—</b></div></div>
+<p id="note">正在读取大头的点云。</p></section>
+<section><h2>选择起点</h2><div class="line"><button id="robot">用当前机位</button><button id="reset">用手动起点</button></div><div class="line"><span id="pos"></span><label>朝向 ° <input type="number" min="-180" max="180" step=".1" id="yaw"></label></div>
+<button class="primary" id="save" disabled>确认并保存本机起点</button><p id="msg">选择只保存在本机，不更改机载路线或启动行走。</p></section>
+<section><div class="line"><h2>实时 XYZ</h2><small id="count"></small></div><pre id="list">正在读取…</pre><a href="/cloud.csv" download>下载最新帧 XYZ</a></section>
+<footer><a href="http://127.0.0.1:8796/">静态配准</a><a href="http://127.0.0.1:8795/#forward">启动前检查</a></footer></aside></main>
+<script>
+const D=__CLOUD_CONFIG__,key='__CLOUD_TOKEN__',$=id=>document.getElementById(id),c=$('view'),g=c.getContext('2d');
+let f=null,ox=-36,oy=-4,z=104,sel=D.marker.slice(),first=true,busy=false,high=false,drag=null,expiry=0;
+const put=(id,t)=>$(id).textContent=t, level=()=>c.clientWidth/z;
+let mode='clean',erasing=false,cursor=null,stroke=null;
+const autoMask=new Set([...D.layers.corridor,...D.layers.speckle]),saveKey='v2-display-v1-'+D.map;
+let historyList=[];
+try {const hist=JSON.parse(localStorage.getItem(saveKey)||'[]');
+ if(Array.isArray(hist)&&hist.every(v=>Array.isArray(v)&&v.every(i=>Number.isInteger(i)&&i>=0&&i<D.grid.length)))historyList=hist;
+}catch{}
+let hidden=new Set([...autoMask,...historyList.flat()]);
+function controls(){
+ for(let id of ['clean','raw','diff'])$(id).setAttribute('aria-pressed',mode===id);
+ $('brush').setAttribute('aria-pressed',erasing);$('undo').disabled=!historyList.length;
+ $('view').style.cursor=erasing?'cell':'crosshair';
+ put('hiddenCount',mode==='raw'?'原始 '+D.grid.length+' 格':(mode==='diff'?'标出 ':'隐藏 ')+hidden.size+' 格');
+ put('hint',erasing?'沿杂点涂抹，只隐藏本浏览器中的底图栅格。点击「擦除杂点」退出。':
+ mode==='diff'?'橙色表示被隐藏的栅格。青色实时雷达点不参与擦除。':
+ mode==='raw'?'原始 V2 栅格 · 保留所有历史点。空白区域未验证通行性。':
+ '仅清理显示层 · 隐藏通道小点簇和零散栅格，实时障碍数据保留。');
+}
+function persist(){
+ try{localStorage.setItem(saveKey,JSON.stringify(historyList))}catch{put('msg','当前浏览器未保存擦除记录。')}
+ hidden=new Set([...autoMask,...historyList.flat()]);controls();draw()
+}
+for(let id of ['clean','raw','diff'])$(id).onclick=()=>{mode=id;erasing=false;controls();draw()};
+$('brush').onclick=()=>{mode='clean';erasing=!erasing;controls();draw()};
+$('undo').onclick=()=>{historyList.pop();mode='clean';persist()};
+function erase(e){
+ const x=ox+(e.offsetX-c.clientWidth/2)/level(), y=oy-(e.offsetY-c.clientHeight/2)/level();
+ const rad=Math.min(.85,Math.max(.13,9/level()));
+ cursor=[e.offsetX,e.offsetY,rad*level()];
+ if(stroke)for(let i=0;i<D.grid.length;i++){
+  const a=D.grid[i];
+  if(!hidden.has(i)&&(x-a[0])**2+(y-a[1])**2<=rad*rad){hidden.add(i);stroke.push(i)}
+ }
+ draw()
+}
+function choose(p){sel=p.slice();$('yaw').value=sel[2].toFixed(2);put('pos',sel.slice(0,2).map(v=>v.toFixed(2)).join(' , '));draw()}
+function draw(){
+ const w=c.clientWidth,h=c.clientHeight,k=level(),r=Math.min(2,devicePixelRatio);
+ if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}
+ g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+ const map=f?.pose, X=x=>w/2+(x-ox)*k,Y=y=>h/2-(y-oy)*k;
+ const line=(p,q,col)=>{g.strokeStyle=col;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()};
+ g.lineWidth=1;
+ const step=z>50?5:1, unit=k*step;
+ for(let x=X(0)%unit;x<w;x+=unit)line([x,0],[x,h],'#213f48');
+ for(let y=Y(0)%unit;y<h;y+=unit)line([0,y],[w,y],'#213f48');
+ {let a=Math.max(1,k*.05);
+ for(let i=0;i<D.grid.length;i++){
+  let [x,y]=D.grid[i];if(Math.abs(x-ox)>z*.54||Math.abs(y-oy)>h/k*.54)continue;
+  const skip=hidden.has(i);if(skip&&mode==='clean')continue;
+  g.fillStyle=skip&&mode==='diff'?'#ff9e4c':'#91aab9';
+  g.fillRect(X(x)-a/2,Y(y)-a/2,a+.23,a+.23)
+ }
+ g.lineWidth=2;g.setLineDash([6,5]);g.strokeStyle='#c29bff';g.beginPath();g.moveTo(X(sel[0]),Y(sel[1]));for(let p of D.steps.slice(1))g.lineTo(X(p[1]),Y(p[2]));g.stroke();
+ g.strokeStyle='#ff8bbb';g.beginPath();g.arc(X(D.marker[0]),Y(D.marker[1]),k*D.radius,0,Math.PI*2);g.stroke();g.setLineDash([])}
+ for(const [id,x,y] of D.steps){
+   if(!/^P[1-5]$/.test(id)&&id!=='END'&&id!=='R1')continue;
+   const px=X(x),py=Y(y);
+   g.fillStyle='#e5d8ff';g.beginPath();g.arc(px,py,4,0,Math.PI*2);g.fill();
+   g.font='bold 13px sans-serif';g.lineWidth=4;g.strokeStyle='#102832';
+   const label=id==='R1'?'坡底':id==='END'?'终点':id;
+   g.strokeText(label,px-7,py-10);g.fillText(label,px-7,py-10)
+ }
+ if(map){let [x,y,deg]=map;g.save();g.translate(X(x),Y(y));g.rotate(-deg*Math.PI/180);
+ for(let [ps,col] of [[high?f.upper:[],'#778eff'],[f.points,'#35f1d2']]){g.fillStyle=col;const size=z>40?1.25:2.6;for(let p of ps)g.fillRect(p[0]*k,-p[1]*k,size,size)}
+ g.fillStyle='#ffd161';g.strokeStyle='#132630';g.beginPath();g.moveTo(18,0);g.lineTo(-11,-10);g.lineTo(-7,0);g.lineTo(-11,10);g.closePath();g.fill();g.stroke();g.restore()}
+ if(map){g.lineWidth=2;const x=X(sel[0]),y=Y(sel[1]);line([x-10,y],[x+10,y],'#fff');line([x,y-10],[x,y+10],'#fff');g.fillStyle='white';g.font='bold 14px sans-serif';g.fillText('所选起点',x+16,y-15)}
+ g.fillStyle='#cee5e4';g.font='13px sans-serif';g.fillText((map?'V2 地图':'V2 底图 · 雷达未配准')+'    每格 '+step+' 米',15,h-14);
+ if(erasing&&cursor){g.strokeStyle='#ffaf6a';g.beginPath();g.arc(...cursor,0,Math.PI*2);g.stroke()}
+ $('robot').disabled=!map||Number.isInteger(f?.review_seq);$('save').disabled=erasing||busy||!f?.stable||!map||!Number.isFinite(sel[2])||Math.abs(sel[2])>180
+}
+function update(d){
+ f=d.live?d:null;
+ if(first&&f){first=false;if(d.confirmed)choose(d.confirmed)}
+ put('status',!f?'等待雷达':d.loc===3?'机载定位 · 只读':'机载未定位 · 无运动控制');
+ put('note',!f?d.message:Number.isInteger(f.review_seq)&&!f.pose?'只读复核 · 雷达为机身坐标。等待 V2 定位恢复后显示地图位置。':Number.isInteger(f.review_seq)?'定位会话 '+f.review_seq+' · 只读复核，起点未修改。发车要求 ≤ 50 厘米、≤ 15°。':f.stable?'机位稳定，可选本机起点。点云配准不能代替机载定位。':'等待稳定配准，不可保存。');
+ put('stamp',f?d.time+' · #'+d.seq:'');put('battery',f?'电量 '+d.battery+'%':'');
+ put('from',({slam:'机载定位',lidar:'点云估算',odom:'里程计估算'})[f?.source]||'等待配准');
+ put('dist',f?.pose?Math.round(100*Math.hypot(d.pose[0]-D.marker[0],d.pose[1]-D.marker[1]))+' 厘米':'—');
+ put('angle',f?.pose?Math.abs((d.pose[2]-D.marker[2]+540)%360-180).toFixed(1)+'°':'—');
+ put('count',f?d.count+' 点 · 抽样显示':'');put('list',f?'       X        Y        Z\n'+d.sample.map(p=>p.map(n=>n.toFixed(3).padStart(8)).join(' ')).join('\n'):'暂无新帧');draw()
+}
+async function poll(){try{let d=await (await fetch('/frame',{cache:'no-store'})).json();expiry=performance.now()+Math.max(0,1500-d.age*1000);update(d)}catch{update({message:'连接中断'})}finally{setTimeout(poll,210)}}
+setInterval(()=>{if(f&&performance.now()>expiry)update({message:'点云过期，请检查网络'})},100);
+$('all').onclick=()=>{ox=-36;oy=-4;z=Math.max(102,46*c.clientWidth/c.clientHeight);draw()};
+$('middle').onclick=()=>{ox=-33;oy=-15;z=64;draw()};
+$('home').onclick=()=>{ox=.5;oy=0;z=10;draw()};
+const zoom=a=>{z=Math.max(1.8,Math.min(185,z*a));draw()};$('add').onclick=()=>zoom(.73);$('sub').onclick=()=>zoom(1.38);
+$('high').onclick=()=>{high=!high;put('high',high?'隐藏高层':'显示高层');draw()};
+$('yaw').oninput=()=>{sel[2]=$('yaw').valueAsNumber;draw()};
+$('robot').onclick=()=>{if(f?.pose){choose(f.pose);$('home').click();put('msg','已选此帧机位，尚未保存。')}};$('reset').onclick=()=>choose(D.marker);
+c.style.touchAction='none';c.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.15:.87)};
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);if(erasing){stroke=[];erase(e)}else drag=[e.clientX,e.clientY,ox,oy]};
+c.onpointermove=e=>{if(erasing){erase(e);return}if(!drag)return;ox=drag[2]-(e.clientX-drag[0])/level();oy=drag[3]+(e.clientY-drag[1])/level();draw()};
+c.onpointerup=e=>{if(stroke){if(stroke.length)historyList.push(stroke);stroke=null;persist();return}
+ if(drag&&f?.pose&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5){
+  const x=ox+(e.offsetX-c.clientWidth/2)/level(),y=oy-(e.offsetY-c.clientHeight/2)/level();
+  if(Math.hypot(x-D.marker[0],y-D.marker[1])<=4){first=false;choose([x,y,sel[2]]);put('msg','已点选，请核对后保存。仅更新本机参考。')}
+  else put('msg','请点「起点」放大，在起跑线附近选择机身中心。')
+ }drag=null};
+c.onpointercancel=()=>{drag=stroke=cursor=null;hidden=new Set([...autoMask,...historyList.flat()]);draw()};
+c.onpointerleave=()=>{cursor=null};
+$('save').onclick=async()=>{if(!f?.stable||busy||erasing)return;busy=true;draw();try{const d=await(await fetch('/select',{method:'POST',headers:{'Content-Type':'application/json','X-Cloud-Token':key},body:JSON.stringify({seq:f.seq,marker:sel})})).json();put('msg',d.message)}catch{put('msg','未收到保存结果，请核对记录。')}finally{busy=false;draw()}};
+window.addEventListener('resize',draw);controls();choose(sel);poll();
+</script></html>

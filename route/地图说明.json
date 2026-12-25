@@ -1,0 +1,16 @@
+{
+  "map": "Lidu_V2_20261225_0911_4b7412",
+  "version": "V1.6.0-17",
+  "source": "grid.png",
+  "sha256": "f9297aca6f6e921b3dcdf6af74722c403e68d47317489c8ef15257d35e0c26c6",
+  "pixel_size_m": 0.05,
+  "keyframes": 125,
+  "size_px": [
+    3764,
+    2157
+  ],
+  "reference_distance_m": 130.686,
+  "route_steps": 47,
+  "display_only": true,
+  "original_slam_database": false
+}

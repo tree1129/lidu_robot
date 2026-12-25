@@ -1,0 +1,63 @@
+{
+  "map": "Lidu_V2_20261225_0911_4b7412",
+  "original": [
+    -0.169,
+    0.026,
+    0.07
+  ],
+  "previous": [
+    0.9354,
+    -0.0402,
+    2.5467
+  ],
+  "diagnostic": [
+    -0.2503,
+    -0.29195,
+    1.8314
+  ],
+  "stationary_repeat_m": 0.009353608929178098,
+  "s_dist_m": 0.32817966497027207,
+  "old_dist_m": 1.2121314089239665,
+  "onsite": "机身中心已对准起跑线，朝向赛道，雷达四周无遮挡",
+  "source": "V2 PNG + base_link lidar, local comparison only",
+  "navigation": false,
+  "changed_start": false,
+  "usable_for_navigation": false,
+  "commands_motion_sent": false,
+  "attempts": [
+    {
+      "queued": 1798165340.2375362,
+      "ended": 1798165370.2783146,
+      "context": "Relocalization timeout",
+      "loc": 0
+    },
+    {
+      "queued": 1798165488.8199341,
+      "ended": 1798165518.8727493,
+      "context": "Relocalization timeout",
+      "loc": 0
+    }
+  ],
+  "preflight": {
+    "stamp": 1798165535.3999302,
+    "ok": false,
+    "battery": 58,
+    "loc": 0,
+    "message": "机载地图定位未恢复，不能启动。手动标记不会替代机载定位。"
+  },
+  "hashes": {
+    "line_A.npz": "695c7211d5f7fcf8646db442e2e89b6d9c5b3ed5e59702078069fd9f7cb018d1",
+    "line_B.npz": "380253de6ba2f7b0ce8a95e1427116d82a4b260f80af364a6a3ed4cc691b34ba",
+    "line_C.npz": "967adca4d7d3f5a55605df718e816bfca9f312070996f546fcced92e48e4cefc",
+    "line_D.npz": "fcc7bdd2f2d454fc230c7349e8a87e8f015d697e6a41238295809edd44a93000",
+    "line_check_1021A.npz": "2737fc6fd90c2224190d79b3d1b372af85b20336ebfbf5832e320a01b3b5ad24",
+    "line_check_1021B.npz": "47ac2d7cdb2c16e4b4094860acbd724b798bee00b76ae4c6a7ed80e622e1953b",
+    "line_confirmed_1024A.npz": "cea7be27ccf19e032c0116e234d9c19c5163697fbe8f27673fcdf8677ab6b73c",
+    "line_confirmed_1024B.npz": "b969b8213aea52e41136c5b8eb616dd2900454ad5b9b2ef97e904750a43f1d5c",
+    "start_marker.json": "465ee680c03d1546d9c4fe1adecaf5a6044b874109da774479362b30f0cdb65f",
+    "confirmed_1024.json": "346a0898f41a9a385f67e6d851e205b552c6f38c8e8610538e53b42437ab8ec1",
+    "confirmed_1024_relative.json": "5ccbc4f212c7179e5e43df3cc1995c15061608fe22330ab0daa93ef5b02f0e86",
+    "check_1021.json": "aa27c599753878162a89cb27264fd1f2a1cab00540ebb1097a74e7c3856ac187",
+    "check_1021_relative.json": "0d12cdc10fdf6c9e30b8e5963691de35d6a3cd97f83689ddc03dd338b0ace292"
+  }
+}

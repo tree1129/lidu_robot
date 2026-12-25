@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>丽都巡检 · 大头全程模拟</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#123739;background:#eff4f1;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{width:min(1460px,100%);padding:22px clamp(14px,3vw,40px);margin:auto}header,.row,.title,.controls,.voice{display:flex;gap:12px;align-items:center;justify-content:space-between}header{margin-bottom:20px}h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.3vw,33px);letter-spacing:1px}h2{font-size:19px}h3{font-size:21px}small,footer,.muted{color:#567171;font-size:14px}.badge{display:inline-flex;align-items:center;font-weight:650;color:#05685b;background:#dcece5;padding:8px 14px;border-radius:8px;white-space:nowrap}.badge:before{content:"";width:8px;height:8px;background:#00836b;border-radius:50%;margin-right:9px}.logo{background:#096d5d;border-radius:16px;width:52px;height:52px;padding:10px;color:white}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(316px,1fr);gap:16px;align-items:start}section,.panel{background:white;border:1px solid #d7e2df;border-radius:18px;overflow:hidden}section+section{margin-top:14px}.titlebar{padding:15px 20px}.map{display:block;width:100%;background:#102d37}.stats{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;padding:15px 0;gap:0}.stats div{padding:0 clamp(8px,1.5vw,24px);border-right:1px solid #dce6e3}.stats div:last-child{border:none}.stats strong{display:block;font-size:clamp(22px,2.5vw,34px);line-height:1.35}.stats i{font-style:normal;font-size:clamp(13px,1.2vw,17px);font-weight:500;color:#577172}button,select,input{font:inherit}button,select{border-radius:11px;background:white;border:1px solid #cddcd7;padding:10px 14px;cursor:pointer;color:#163f41;font-weight:650}button:hover,select:hover{background:#e9f4ef}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #48c8a3;outline-offset:2px}button:disabled{opacity:.45;cursor:default}button.main{background:#007564;color:white;border:none;padding:13px 22px;min-width:145px}button.main:hover{background:#075d52}.settings{color:#086e61;background:#eef7f3;font-size:14px;padding:7px 12px}.time{padding:0 20px 18px}.time>input{display:block;width:100%;accent-color:#07816d;margin:5px 0 15px;cursor:pointer}.controls{gap:8px;justify-content:flex-start;flex-wrap:wrap}.controls select{margin-left:auto}.switch{display:flex;align-items:center;gap:6px;color:#23514b;white-space:nowrap;cursor:pointer}.switch input{accent-color:#087363;width:19px;height:19px}.msg{padding:17px 20px;min-height:133px;background:#f6fbf9;border-top:1px solid #dfe9e5}.msg h3{color:#056758}.msg p{font-size:16px;margin-top:6px}.msg small{display:block;padding-top:8px}.msg.alert{background:#fff6eb}.msg.alert h3{color:#bb4f0c}.list{padding:0 9px 10px;max-height:clamp(345px,54vh,640px);overflow:auto;scrollbar-width:thin;scrollbar-color:#c0d6d0 white}.stop{display:grid;grid-template-columns:25px 1fr auto;gap:8px;align-items:center;width:100%;border:none;border-bottom:1px solid #edf1ef;border-radius:8px;text-align:left;font-size:15px;padding:10px 10px;font-weight:550}.icon{display:inline-grid;place-items:center;border-radius:50%;width:24px;height:24px;border:1px solid #d6e1de;font-size:12px;color:#68807e}.stop time{font-size:13px;color:#637c79}.stop b{font-size:12px;color:#5c7474;margin-right:6px}.done .icon{color:white;background:#197c67;border:none}.here{background:#e4f3ed;color:#006654}.here .icon{background:#006c5d;color:white}.alertText{color:#a84615!important}.listhead{border-bottom:1px solid #dbe5df}.bottom{padding:11px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #dae5df}.bottom button{font-size:14px;padding:7px 10px}.edit{background:#f5f9f6;padding:12px 18px}.edit .row{flex-wrap:wrap;justify-content:flex-start}.edit label{font-size:14px}.edit input{width:100px;margin-left:4px;border:1px solid #bdd0cb;border-radius:8px;padding:8px}.edit small{display:block;margin-top:6px}footer{margin-top:15px}.robot{transition:opacity .2s}#hint{font-weight:600}#frameText{font-size:14px}.speed{font-size:14px}.pill{color:#05695c;font-size:14px;font-weight:650}.tick{font-weight:650;color:#416965}
+@media(max-width:990px){.layout{grid-template-columns:1fr}.list{max-height:365px}.stats strong{font-size:26px}.msg{min-height:110px}.logo{width:46px;height:46px}.stop{font-size:16px}.stats div{padding:0 18px}}
+@media(max-width:590px){main{padding:12px}header,.title{gap:8px}header{margin-bottom:12px;flex-wrap:wrap}h1{font-size:22px}.logo{display:none}.badge{font-size:12px;padding:6px 8px}h2{font-size:16px}.titlebar{padding:12px}.time{padding:0 12px 14px}.controls{gap:6px}.controls select,button,button.main{font-size:14px;padding:10px;min-width:auto}.switch{font-size:13px}.stats div{padding:0 8px}.stats strong{font-size:21px}.stats small,small,.muted{font-size:12px}.map{min-width:610px}.scroller{overflow-x:auto}.msg{padding:14px}.row{gap:8px}#frameText{font-size:12px}.settings{font-size:12px}.stats div:first-child{min-width:93px}}
+</style>
+<main><header><div class="title"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><g stroke="white" fill="none" stroke-width="2.8" stroke-linecap="round"><path d="M21 6H8a4 4 0 0 0 0 8h15a6 6 0 0 1 0 12H10"/><circle cx="25" cy="6" r="3.5"/><circle cx="6" cy="26" r="3.5"/></g></svg><div><h1>丽都巡检 · 全程模拟</h1><small>大头　/　V2 首程实测路线　/　47 个路径点</small></div></div><span class="badge">离线演练 · 真机未连接</span></header>
+<div class="layout"><div>
+<section><div class="row titlebar"><h2>路线回放</h2><small id="position"></small><button id="edit" class="settings">设置模拟起点</button></div>
+<div class="edit" hidden id="editor"><div class="row"><label>X 米<input id="x" type="number" step="0.001"></label><label>Y 米<input id="y" type="number" step="0.001"></label><label>朝向 °<input id="yaw" type="number" step="0.1"></label><button id="apply" class="settings">应用并复位</button><button id="original" class="settings">恢复实测 S</button></div><small id="hint">只影响回放首段。离实测 S 不超过 0.50 米，朝向差不超过 15°。</small></div>
+<div class="scroller"><svg viewBox="0 0 1020 490" class="map" role="img" aria-label="V2 折线路线，从右侧起点出发，经五个签到点和六个观察点到左侧终点">
+<defs><pattern id="grid" width="47" height="47" patternUnits="userSpaceOnUse"><path d="M47 0H0V47" fill="none" stroke="#264651" stroke-width="1.3"/></pattern><filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".5"/></filter></defs>
+<rect width="1020" height="490" fill="url(#grid)"/>
+<g stroke-linejoin="round" stroke-linecap="round" fill="none"><path id="rail" stroke="#284d58" stroke-width="25"/><path id="future" stroke="#91adaa" stroke-width="4" stroke-dasharray="7 10"/><path id="past" stroke="#39e5bf" stroke-width="7"/></g>
+<g id="flags"></g>
+<g font-size="17" fill="#c0d5db"><path d="M902 51h47m-47-5v10m47-10v10" stroke="#bdcfd6" stroke-width="2"/><text x="925" y="82" text-anchor="middle">5 米</text>
+<g transform="translate(300 460)"><circle r="7" fill="#99caff"/><text x="16" y="6">签到</text><path transform="translate(115)" d="M0 -9L9 0 0 9 -9 0Z" fill="#ffb666"/><text x="133" y="6">观察</text><path d="M224 0h32" stroke="#39e5bf" stroke-width="5"/><text x="268" y="6">已走</text><path d="M345 0h32" stroke="#91adaa" stroke-dasharray="6 5" stroke-width="4"/><text x="391" y="6">待走</text></g></g>
+<g transform="translate(338 74)"><rect x="0" y="0" width="344" height="131" rx="17" fill="#09222c" opacity=".91" stroke="#345966"/><text id="mapNext" x="172" y="42" text-anchor="middle" font-size="22" fill="#c2ddd8"></text><text id="mapDist" x="172" y="93" text-anchor="middle" font-size="35" font-weight="650" fill="#63edd1"></text></g>
+<g id="dog"><circle r="32" stroke="#5ffbdf" stroke-width="2" fill="#13deb5" fill-opacity=".16"/><g filter="url(#shadow)"><path d="M26 -7L37 0 26 7Z" fill="#50fadd"/><g id="legs" fill="#dcece7" stroke="#112830" stroke-width="1.4"><rect x="5" y="-16" width="12" height="9" rx="3"/><rect x="5" y="7" width="12" height="9" rx="3"/><rect x="-18" y="-16" width="12" height="9" rx="3"/><rect x="-18" y="7" width="12" height="9" rx="3"/></g><rect x="-20" y="-10" width="34" height="20" rx="7" fill="#f7fbfa" stroke="#163a43" stroke-width="2"/><rect x="-13" y="-6" width="17" height="12" rx="4" fill="#0b7366"/><rect x="9" y="-9" width="13" height="18" rx="4" fill="#22434d" stroke="#eafffa" stroke-width="2"/><path d="M18 -4v8" stroke="#5bffe2" stroke-width="3"/></g></g>
+</svg></div>
+<div class="stats"><div><small>模拟里程</small><strong><span id="meters">0.0</span><i id="length"></i></strong></div><div><small>模拟签到</small><strong><span id="signs">0</span><i> / 5</i></strong></div><div><small>模拟拍照</small><strong><span id="photos">0</span><i> / 6</i></strong></div><div><small>模拟告警</small><strong><span id="warnings">0</span><i> / 4</i></strong></div></div>
+<div class="time"><div class="row"><span class="tick" id="current"></span><span id="frameText"></span><span class="tick" id="total"></span></div><input type="range" id="time" min="0" step=".01" value="0" aria-label="回放时间">
+<div class="controls"><button class="main" id="play">开始模拟</button><button id="reset">复位</button><select id="speed" aria-label="回放速度"><option value="1">1 倍速</option><option value="10">10 倍速</option><option value="30" selected>30 倍速</option><option value="60">60 倍速</option></select><label class="switch"><input type="checkbox" id="voice">电脑播报</label></div></div></section>
+</div><div><section><div class="titlebar row"><h2>任务提示</h2><span class="pill" id="phase"></span></div>
+<div class="msg" id="message"><h3 id="stop"></h3><p id="say"></p><small id="action"></small></div></section>
+<section><div class="row titlebar listhead"><h2>到点顺序</h2><small>点击跳到对应位置</small></div><div class="list" id="list"></div>
+<div class="bottom"><small id="segments"></small><button id="download">导出模拟记录</button></div></section></div></div>
+<footer>按 0.18 米/秒匀速估算，各任务停留 2–5 秒。开启电脑播报时，回放会等语音结束。画面为路径示意，拍照、告警、签到和绕行均为预设事件。未调用真机摄像头、导航或比赛上报接口。</footer>
+</main><script>
+/* ENGINE */
+const data=/* DATA */,voices=/* VOICES */;
+const $=id=>document.getElementById(id),mapX=x=>879+x*9.4,mapY=y=>180-y*9.4,xy=p=>mapX(p.x).toFixed(2)+' '+mapY(p.y).toFixed(2);
+const label={S:['起点',-42,-30],R1:['坡底',38,-14],P1:['P1',0,43],P2:['P2',0,45],BIN1:['垃圾桶 ①',10,-35],BIKE:['自行车',3,-43],P3:['P3',0,50],FIRE:['异常火源',12,-40],ROAD:['道路障碍',-21,-60],PASS:['绕行',-8,49],P4:['P4',0,45],BIN2:['垃圾桶 ②',-77,5],GREEN:['绿化异物',-76,10],P5:['P5',-43,2],END:['终点',-3,-26]};
+let plan=build(data),t=0,run=false,previous=0,lastID='',spoken='',hold=false,nonce=0,rows=[],flags=[],audio=new Audio(),tick=0;
+function decorate(){
+ const line='M'+plan.pts.map(xy).join('L');
+ $('rail').setAttribute('d',line);$('future').setAttribute('d',line);
+ $('position').textContent='S ('+plan.initial[0].toFixed(3)+', '+plan.initial[1].toFixed(3)+') · '+plan.initial[2].toFixed(1)+'°';
+ $('length').textContent=' / '+plan.d.toFixed(1)+' m';$('total').textContent=hm(plan.total);$('time').max=plan.total;
+ $('flags').innerHTML=plan.events.map(p=>{
+ const [text,dx,dy]=label[p.id],col=p.sign?'#a4cdff':p.photo?'#ffb967':'#e9f8f5';
+ return '<g transform="translate('+xy(p)+')"><g fill="'+col+'" stroke="#102d37" stroke-width="3">'+(p.photo?'<path d="M0 -12L12 0 0 12 -12 0Z"/>':'<circle r="10"/>')+'</g><text x="'+dx+'" y="'+dy+'" fill="'+col+'" text-anchor="middle" font-size="21" font-weight="600" paint-order="stroke" stroke="#102d37" stroke-width="4">'+text+'</text><circle class="passed" r="4" fill="#12453b"/></g>'}).join('');
+ flags=[...$('flags').querySelectorAll('.passed')];
+ $('list').innerHTML=plan.events.map((p,i)=>'<button class="stop"><span class="icon">'+(i+1)+'</span><span>'+p.name+'</span><time><b class="'+(p.alert?'alertText':'')+'">'+p.type+'</b>'+hm(p.arrive)+'</time></button>').join('');
+ rows=[...$('list').children];rows.forEach((r,i)=>r.onclick=()=>{seek(plan.events[i].arrive);if($('voice').checked)speak(plan.events[i])});
+ lastID='';draw();
+}
+function silence(){nonce++;hold=false;audio.pause();audio.onended=null;audio.onerror=null}
+function speak(p){
+ silence();spoken=p.id;const token=nonce;hold=true;
+ const release=()=>{if(nonce===token){hold=false;previous=performance.now();draw()}};
+ audio.src=voices[p.id];audio.onended=release;audio.onerror=()=>{if(nonce===token){$('voice').checked=false;release()}};
+ audio.play().catch(()=>{if(nonce===token){$('voice').checked=false;release()}});
+}
+function draw(){
+ const q=sample(plan,t),p=q.last;
+ $('play').textContent=q.done?'再跑一遍':run?'暂停模拟':t>0?'继续模拟':'开始模拟';
+ $('time').value=t;$('current').textContent=hm(q.t);$('meters').textContent=q.d.toFixed(1);$('signs').textContent=q.signs;$('photos').textContent=q.photos;$('warnings').textContent=q.alerts;
+ $('phase').textContent=q.done?'全程结束':hold?'电脑播报中':!run?(t?'已暂停':'准备出发'):q.waiting?'停留观察':q.detour?'绕行中':'模拟行进';
+ $('frameText').textContent='路径点 '+(q.p.i+1)+' / 47';
+ $('mapNext').textContent=q.done?'巡检模拟结束':q.next?'下一站 · '+q.next.name:'抵达终点';
+ $('mapDist').textContent=q.done?'5 签到 · 6 拍照':q.next?'剩余 '+Math.max(0,q.next.d-q.d).toFixed(1)+' 米':'汇总任务';
+ $('past').setAttribute('d','M'+plan.pts.slice(0,q.p.i+1).map(xy).join('L')+'L'+xy(q));
+ $('dog').setAttribute('transform','translate('+xy(q)+') rotate('+(-q.yaw)+')');
+ const shift=run&&!hold&&!q.waiting&&!q.done?Math.sin(performance.now()/95)*3:0;
+ Array.from($('legs').children).forEach((r,i)=>r.setAttribute('transform','translate('+(i===0||i===3?shift:-shift)+' 0)'));
+ if(lastID!==p.id){
+   lastID=p.id;$('stop').textContent=p.name;$('say').textContent=p.voice;$('message').className='msg'+(p.alert?' alert':'');
+   $('action').textContent=p.d.toFixed(1)+' 米 · '+p.actions.slice(1).join(' · ');
+   $('segments').textContent='已到 '+q.arrived.length+' / '+rows.length+' 个任务点';
+   rows.forEach((el,i)=>{const reached=i<q.arrived.length;el.className='stop'+(reached?' done':'')+(i===q.arrived.length-1?' here':'');el.firstChild.textContent=reached?'✓':i+1;flags[i].setAttribute('opacity',reached?1:0)});
+   const el=rows[q.arrived.length-1],box=$('list');box.scrollTop+=el.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight*.42;
+ }
+}
+function seek(v){run=false;silence();spoken='';t=Math.min(plan.total,Math.max(v,0));draw()}
+function update(now){
+ if(run&&!hold){
+   const before=sample(plan,t),proposed=Math.min(plan.total,t+Math.max(0,now-previous)/1000*Number($('speed').value));
+   const hit=before.next&&proposed>=before.next.arrive;
+   t=hit&&$('voice').checked?before.next.arrive:proposed;
+   if(hit&&$('voice').checked)speak(before.next);
+   if(t>=plan.total)run=false;
+   draw()
+ }
+ previous=now;tick=requestAnimationFrame(update)
+}
+$('play').onclick=()=>{
+ if(run){run=false;silence();draw();return}
+ if(t>=plan.total)seek(0);
+ $('editor').hidden=true;run=true;previous=performance.now();const q=sample(plan,t);
+ if(q.waiting&&$('voice').checked&&spoken!==q.last.id)speak(q.last);draw()
+};
+$('reset').onclick=()=>seek(0);
+$('time').oninput=e=>seek(+e.target.value);
+$('voice').onchange=()=>{if(!$('voice').checked)silence();else if(run&&sample(plan,t).waiting)speak(sample(plan,t).last);draw()};
+const fields=['x','y','yaw'];function populate(){fields.forEach((id,i)=>$(id).value=Number(plan.initial[i].toFixed(6)))}
+$('edit').onclick=()=>{seek(t);$('editor').hidden=!$('editor').hidden;populate()};
+function startAt(a){try{const n=build(data,a);plan=n;t=0;spoken='';silence();$('editor').hidden=true;$('hint').textContent='只影响模拟首段。范围 0.50 米，朝向差 15°。';decorate()}catch(e){$('hint').textContent=e.message}}
+$('apply').onclick=()=>startAt(fields.map(id=>$(id).valueAsNumber));$('original').onclick=()=>startAt(data.start);
+$('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report(plan,t),null,2)],{type:'application/json'}));a.download='丽都V2-模拟记录.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+decorate();tick=requestAnimationFrame(update);if(location.hash==='#run')$('play').onclick();
+</script></html>

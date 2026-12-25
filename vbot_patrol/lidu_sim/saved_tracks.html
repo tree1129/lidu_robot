@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>机载轨迹 · 丽都巡检</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#123b40;--soft:#536f70;--jade:#006e62;--line:#d7e4de;--blue:#235ba3}
+body{margin:0;background:#edf3ee;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1170px;padding:20px}
+h1,h2,p{margin:0}h1{font-size:25px;line-height:1.35}h2{font-size:17px}
+small,footer,.soft{color:var(--soft);font-size:13px;overflow-wrap:anywhere}
+header,.row,.line,nav,.legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+header{margin-bottom:15px}.badge{background:#dcebe3;color:#175849;border-radius:9px;font-weight:600;padding:6px 11px;font-size:13px}
+button,select{font:inherit;color:var(--ink);cursor:pointer;padding:9px 14px;font-weight:600;border:1px solid var(--line);border-radius:10px;background:white}
+button:hover:not(:disabled){border-color:#448c81}button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:3px solid #38a698;outline-offset:2px}
+nav{padding:4px;gap:4px;border-radius:13px;background:#dfe9e3;margin-bottom:14px}
+nav button{flex:1;border:1px solid transparent;background:none;color:var(--soft)}
+nav button[aria-pressed=true]{background:white;color:var(--jade);box-shadow:0 1px 4px #1a462e12}
+.layout{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(280px,1fr);gap:14px;align-items:start}
+.card{border:1px solid var(--line);border-radius:17px;background:white;min-width:0;overflow:hidden}
+.pad{padding:16px}.metrics{display:grid;grid-template-columns:repeat(3,1fr)}
+.metrics div{border-left:1px solid var(--line);padding-left:14px}.metrics div:first-child{border:none;padding-left:0}
+.metrics strong{display:block;font-size:22px;line-height:1.45}
+#map{display:block;width:100%;background:#f7faf6;border-block:1px solid var(--line)}
+.legend{gap:6px 18px;font-size:13px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.blue{color:var(--blue)}.amber{color:#94440d}.jade{color:var(--jade)}
+input{width:100%;margin:10px 0;accent-color:var(--jade);cursor:pointer}
+.cta{color:white;background:var(--jade);border-color:var(--jade)}
+#play{min-width:98px}
+.stack{display:grid;gap:12px}
+#check{width:100%;margin:12px 0 7px}
+#result{overflow-wrap:anywhere;color:var(--soft);font-size:14px}
+#warning{background:#fff6e9;border-color:#efd7b7;color:#83400d}
+.stack p{margin-top:7px;font-size:14px}
+#stops{gap:6px;margin-top:10px}#stops button{font-size:13px;padding:5px 10px}
+footer{margin-top:12px}
+@media(max-width:860px){main{padding:12px}.layout{grid-template-columns:minmax(0,1fr)}.pad{padding:13px}h1{font-size:21px}.metrics strong{font-size:20px}}
+@media(max-width:500px){main{padding:9px}button,select{padding:8px;font-size:14px}.metrics strong{font-size:17px}.metrics div{padding-left:8px}.legend{gap:3px 10px}header{gap:6px}#play{min-width:88px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>机载轨迹 · 丽都巡检</h1><small id="name"></small></div><span id="source" class="badge"></span></header>
+<nav aria-label="切换轨迹"><button id="out" aria-pressed="true">首程 · 五点巡检</button><button id="back" aria-pressed="false">返程 · 仅回放</button></nav>
+<div class="layout">
+<section class="card" aria-label="机载记录回放">
+<div class="metrics pad">
+<div><small>轨迹长度</small><strong id="total"></strong></div>
+<div><small id="countTitle">首程原始采样</small><strong id="samples"></strong></div>
+<div><small>记录方向</small><strong id="direction"></strong></div>
+</div>
+<svg id="map" viewBox="0 0 680 340" role="img" aria-label="机载平面轨迹，箭头表示回放方向"></svg>
+<div class="legend"><span class="jade">➤ 回放位置</span><span class="soft"><span id="linekey">灰线为试跑路线</span></span><span id="marks"><span class="blue">● 签到点</span>　<span class="amber">◆ 观察位</span></span></div>
+<div class="pad">
+<div class="line"><b id="meter"></b><small id="heading"></small></div>
+<input type="range" id="seek" aria-label="回放距离" min="0" max="10000" step="1" value="0">
+<div class="line"><div class="row"><button id="play" class="cta">播放轨迹</button><button id="reset">回到开头</button></div>
+<select id="speed" aria-label="回放速度"><option value="1">1 米/秒</option><option value="4" selected>4 米/秒</option><option value="10">10 米/秒</option></select></div>
+<p class="soft" style="margin-top:10px">按沿线距离回放，机头方向由轨迹切线估算。播放速度与真机速度无关。</p>
+</div>
+</section>
+<div class="stack">
+<section class="card pad" id="warning" role="status"><h2 id="warnTitle"></h2><p id="warnText"></p></section>
+<section class="card pad" id="points"><h2>定位到参考点</h2><p class="soft">首程共 47 个路径点，含返程补采的 P3。回放不计签到。</p><div class="row" id="stops"></div></section>
+<section class="card pad" id="preflight"><h2>现场准备</h2>
+<button class="cta" id="check" disabled>启动前检查</button>
+<div id="result" role="status"></div>
+<p>双击“机载轨迹启动.command”，选择 2，在终端完成现场确认。</p>
+<p class="soft">本页只读，检查结果不授予启动许可。现场须有人监护并可随时实体急停。</p>
+</section>
+</div>
+</div>
+<footer>返程截图参考时间 · <span id="saved"></span>　页面不提供发车或运动控制。</footer>
+</main>
+<script>
+'use strict';
+const D=__TRACK_PAYLOAD__;
+const token='__TRACK_TOKEN__';
+const $=id=>document.getElementById(id);
+const put=(id,text)=>{$(id).textContent=text};
+const map=$('map'), NS='http://www.w3.org/2000/svg';
+const fmt=(x,n=1)=>Number.isFinite(x)?x.toFixed(n):'—';
+const offsets={
+ S:['起点',-36,-22],END:['终点',15,-23],P1:['P1',13,32],P2:['P2',16,34],P3:['P3',1,-35],P4:['P4',-13,32],P5:['P5',31,1],
+ BIN1:['桶①',13,-33],BIKE:['单车',11,34],FIRE:['灯杆',0,34],ROAD:['路障',-5,34],BIN2:['桶②',35,-9],GREEN:['绿化',37,4]
+};
+const jade='#007465';
+let returning=false,points=[],dist=[],length=0,total=0,pos=0,playing=false,frame=0,last=0;
+let X,Y,head,progress,request=null,requestId=0;
+function draw(tag,attrs,text){
+ const el=document.createElementNS(NS,tag);
+ for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+ if(text!==undefined)el.textContent=text;
+ map.appendChild(el);return el;
+}
+function label(x,y,text,color='var(--ink)',size=18){
+ draw('text',{x,y,'text-anchor':'middle','font-weight':650,'font-size':size,fill:color,stroke:'#f7faf6','stroke-width':5,'paint-order':'stroke'},text);
+}
+function marker(p){
+ const [name,dx,dy]=offsets[p.id];
+ const x=X(p.x),y=Y(p.y),lx=Math.max(25,Math.min(655,x+dx)),ly=Math.max(15,Math.min(315,y+dy));
+ const end=p.id==='S'||p.id==='END',pin=/^P[1-5]$/.test(p.id);
+ const color=end?'#123b40':pin?'#235ba3':'#a54c12';
+ draw('line',{x1:x,y1:y,x2:lx,y2:ly,stroke:color,'stroke-width':1.5});
+ if(pin)draw('circle',{cx:x,cy:y,r:7,fill:color,stroke:'white','stroke-width':2});
+ else draw('rect',{x:x-6,y:y-6,width:12,height:12,fill:color,stroke:'white','stroke-width':1.8,transform:'rotate('+(end?0:45)+' '+x+' '+y+')'});
+ label(lx,ly+6,name,color);
+}
+function nearest(p){
+ let best=Infinity,at=0;
+ for(let i=1;i<points.length;i++){
+  const [x,y]=points[i-1],dx=points[i][0]-x,dy=points[i][1]-y;
+  const t=Math.max(0,Math.min(1,((p.x-x)*dx+(p.y-y)*dy)/(dx*dx+dy*dy||1)));
+  const diff=Math.hypot(x+dx*t-p.x,y+dy*t-p.y);
+  if(diff<best){best=diff;at=dist[i-1]+t*(dist[i]-dist[i-1])}
+ }
+ return at/length;
+}
+function paint(){
+ map.replaceChildren();$('stops').replaceChildren();
+ const refs=returning?[]:D.steps.filter(p=>Object.hasOwn(offsets,p.id));
+ const all=points.concat(refs.map(p=>[p.x,p.y]));
+ const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+ const l=Math.min(...xs),r=Math.max(...xs),b=Math.min(...ys),t=Math.max(...ys);
+ const scale=Math.min(579/Math.max(r-l,1),209/Math.max(t-b,1));
+ X=x=>340+(x-(l+r)/2)*scale;Y=y=>151-(y-(t+b)/2)*scale;
+ const step=10*scale;
+ for(let x=X(Math.floor(l/10)*10);x<=680;x+=step)draw('line',{x1:x,y1:0,x2:x,y2:340,stroke:'#dce6df'});
+ for(let y=Y(Math.floor(b/10)*10);y>=0;y-=step)draw('line',{x1:0,y1:y,x2:680,y2:y,stroke:'#dce6df'});
+ const line=points.map(([x,y])=>X(x)+','+Y(y)).join(' ');
+ const attrs={points:line,fill:'none','stroke-linejoin':'round','stroke-linecap':'round','stroke-width':4};
+ draw('polyline',{...attrs,stroke:'#96aaa6'});
+ progress=draw('polyline',{...attrs,stroke:jade,pathLength:1,'stroke-dasharray':'0 2'});
+ if(returning){
+  for(const i of [0,points.length-1]){
+   const [x,y]=points[i];
+   draw('circle',{cx:X(x),cy:Y(y),r:7,fill:'#123b40',stroke:'white','stroke-width':2});
+   label(Math.min(626,Math.max(55,X(x))),Y(y)-23,i?'起点侧':'终点侧');
+  }
+ }else for(const p of refs){
+  marker(p);
+  const button=document.createElement('button');
+  button.textContent=offsets[p.id][0];button.onclick=()=>{stop();pos=nearest(p);update()};
+  $('stops').appendChild(button);
+ }
+ label(79,326,'每格 10 米','#527172',15);
+ head=draw('path',{d:'M16 0L-11 -9L-7 0L-11 9Z',fill:jade,stroke:'white','stroke-width':2.6,'stroke-linejoin':'round'});
+}
+function update(){
+ const at=pos*length;
+ let i=1;while(i<dist.length-1&&dist[i]<at)i++;
+ const [x,y]=points[i-1],dx=points[i][0]-x,dy=points[i][1]-y;
+ const t=(at-dist[i-1])/(dist[i]-dist[i-1]||1),yaw=Math.atan2(dy,dx)*180/Math.PI;
+ head.setAttribute('transform','translate('+X(x+t*dx)+' '+Y(y+t*dy)+') rotate('+(-yaw)+')');
+ progress.setAttribute('stroke-dasharray',pos+' 2');
+ put('meter',fmt(pos*total)+' / '+fmt(total)+' m');
+ put('heading','估算朝向 '+fmt(yaw,0)+'°');
+ $('seek').value=Math.round(pos*10000);
+ put('play',playing?'暂停回放':pos===1?'重新播放':'播放轨迹');
+}
+function stop(){cancelAnimationFrame(frame);playing=false;put('play','播放轨迹')}
+function advance(now){
+ if(!playing)return;
+ pos=Math.min(1,pos+Math.min(200,now-last)/1000*Number($('speed').value)/total);last=now;
+ if(pos>=1)stop();else frame=requestAnimationFrame(advance);
+ update();
+}
+function select(back){
+ stop();returning=back;pos=0;
+ requestId++;request?.abort();request=null;
+ $('out').setAttribute('aria-pressed',!back);$('back').setAttribute('aria-pressed',back);
+ for(const key of ['preflight','points','marks'])$(key).hidden=back;
+ $('check').disabled=back||!token;
+ put('result',token?'检查机载定位、站姿、净空与相机，不发出运动指令。':'离线包仅供回放。启动脚本选择 5 可打开在线预检。');
+ put('linekey',back?'灰线为原始返程':'灰线为试跑路线');put('warnTitle',back?'返程含定位中断 · 禁止发车':'起点相差 1.11 米 · 待现场复核');
+ put('warnText',back?'截图折线从终点返回起点，共 290 点。另存返程原始记录 3,474 条，含截图后的调整。定位中断期间可能漂移。':'首程起点 S 与机身中心的起跑线配准标记相距 1.11 米。请保留实测 S，不能用手动标记替换。');
+ points=(back?D.back:D.forward).filter((p,i,a)=>!i||p[0]!==a[i-1][0]||p[1]!==a[i-1][1]);
+ dist=[0];
+ for(let i=1;i<points.length;i++)dist.push(dist[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
+ length=dist.at(-1);total=(back?D.return_m:D.length_m)||length;
+ put('countTitle',back?'截图折线点数':'首程原始采样');put('total',fmt(total)+' m');put('samples',Number(back?D.back.length:D.raw_count).toLocaleString('zh-CN'));put('direction',back?'终点 → 起点':'起点 → 终点');
+ paint();update();
+}
+function switchTrack(back){
+ const hash=back?'#return':'#forward';
+ if(location.hash===hash)select(back);else location.hash=hash;
+}
+$('out').onclick=()=>switchTrack(false);$('back').onclick=()=>switchTrack(true);
+window.addEventListener('hashchange',()=>select(location.hash==='#return'));
+$('play').onclick=()=>{if(playing){stop();return}if(pos===1)pos=0;playing=true;last=performance.now();frame=requestAnimationFrame(advance);update()};
+$('reset').onclick=()=>{stop();pos=0;update()};
+$('seek').oninput=e=>{stop();pos=Number(e.target.value)/10000;update()};
+$('check').onclick=async()=>{
+ if(returning||!token||request)return;
+ const id=++requestId,ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),65000);
+ request=ctrl;$('check').disabled=true;put('result','正在读取机载状态…');
+ try{
+  const r=await fetch('/check',{method:'POST',mode:'same-origin',redirect:'error',cache:'no-store',signal:ctrl.signal,headers:{'Content-Type':'application/json','X-Track-Token':token},body:'{}'});
+  const data=await r.json();
+  if(id!==requestId||returning)return;
+  const fields=[r.ok&&data.ok===true?'只读检查完成':'检查未通过',data.message];
+  if(Number.isFinite(data.battery))fields.push('电量 '+fmt(data.battery,0)+'%');
+  if(data.loc!=null)fields.push('定位 '+data.loc);
+  
+  fields.push('本次读取 '+new Date().toLocaleTimeString('zh-CN'));
+  put('result',fields.filter(Boolean).join(' · '));
+ }catch{if(id===requestId)put('result','未收到检查结果，请核对连接。')}
+ finally{clearTimeout(timer);if(id===requestId){request=null;$('check').disabled=returning||!token}}
+};
+put('name',D.map);put('saved',D.local_time);put('source',token?'只读检查 · 轨迹回放':'离线回放');
+select(location.hash==='#return');
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<section class="card pad" id="startCard" aria-labelledby="startTitle" hidden>
+  <div class="line"><h2 id="startTitle">手动起点核对</h2><small>只读 · 不移动</small></div>
+  <p><a href="http://127.0.0.1:8797/" class="jade" style="font-weight:600">打开实时点云，选择本机起点 ↗</a></p>
+  <p class="soft">停稳后，用当前雷达点云比对起点记录。结果仅供参考，不能代替机载定位。</p>
+  <button id="findStart" class="jade" style="width:100%;margin-top:12px" disabled>自动找起点</button>
+  <div role="status" aria-atomic="true">
+    <p id="startStamp" class="soft" hidden></p>
+    <div id="startMetrics" class="metrics" style="grid-template-columns:1fr 1fr;margin-top:8px" hidden>
+      <div><small>估算距离</small><strong id="startDistance"></strong></div>
+      <div><small>朝向差</small><strong id="startAngle"></strong></div>
+    </div>
+    <p id="startNote" class="amber" hidden></p>
+  </div>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const button=$('findStart'), check=$('check');
+  function reset(note=''){
+    for(const key of ['startStamp','startMetrics','startNote'])$(key).hidden=true;
+    for(const key of ['startStamp','startDistance','startAngle'])put(key,'');
+    put('startNote',note);
+    $('startNote').hidden=!note;
+  }
+  function sync(){
+    $('startCard').hidden=returning||!token;
+    button.disabled=returning||!token||check.disabled||!!request;
+  }
+  new MutationObserver(sync).observe(check,{attributes:true,attributeFilter:['disabled']});
+  window.addEventListener('hashchange',()=>{reset();sync()});
+  $('out').addEventListener('click',()=>{reset();sync()});
+  check.addEventListener('click',()=>reset());
+  sync();
+  button.onclick=async()=>{
+    if(returning||!token||request||check.disabled)return;
+    const id=++requestId,ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),95000);
+    request=ctrl;
+    button.disabled=check.disabled=true;
+    put('result','起点比对与启动前检查相互独立。');
+    reset('正在采集并比对点云，请保持大头静止。');
+    try{
+      const r=await fetch('/find-start',{method:'POST',mode:'same-origin',redirect:'error',cache:'no-store',signal:ctrl.signal,headers:{'Content-Type':'application/json','X-Track-Token':token},body:'{}'});
+      const d=await r.json();
+      if(id!==requestId||returning)return;
+      if(!r.ok||d.navigation!==false||d.ok!==false) return reset(d.message||'本次核对未完成。');
+      const valid=d.matched===true&&Number.isFinite(d.distance_m)&&d.distance_m>=0&&Number.isFinite(d.heading_error_deg);
+      reset(d.message||(valid?'本次比对仅供参考。':'未能确认起点偏差。'));
+      const stamp=/^\d\d:\d\d:\d\d$/.test(d.time)?'采样 '+d.time:'读取 '+new Date().toLocaleTimeString('zh-CN');
+      put('startStamp',stamp+' · 快照'+(d.loc===0?' · 机载未定位':''));
+      $('startStamp').hidden=false;
+      if(valid){
+        put('startDistance',fmt(d.distance_m*100,0)+' 厘米');
+        put('startAngle',fmt(Math.abs(d.heading_error_deg),1)+'°');
+        $('startMetrics').hidden=false;
+      }
+    }catch{
+      if(id===requestId&&!returning)reset('未收到核对结果，请检查连接。');
+    }finally{
+      clearTimeout(timer);
+      if(id===requestId){request=null;check.disabled=returning||!token;sync()}
+    }
+  };
+});
+</script>

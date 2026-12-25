@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>丽都巡检台 · Vbot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173337;background:#edf2f1;font:15px/1.6 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1280px;padding:24px;margin:auto}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin:6px 0 24px}h1,h2,p{margin:0}h1{font-size:27px;letter-spacing:1px}h2{font-size:17px;margin-bottom:12px}small,nav{font-size:13px;color:#567073}a{color:#017066;text-decoration:none}a:hover{text-decoration:underline}
+.grid,.metrics{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin:16px 0}.metrics{grid-template-columns:repeat(4,1fr)}article{background:#fff;padding:18px 22px;border-radius:14px;border:1px solid #dfe7e6;min-width:0}.metrics article{padding:14px 20px}strong{display:block;font-size:25px}#state{background:#dbede8;padding:7px 14px;border-radius:30px;color:#02685b}#state.warn{background:#ffe4d5;color:#98320b}.stage{border-radius:9px;background:#0d282d;color:#c0d6d5;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden}.stage>*{grid-area:1/1}img{max-width:100%;display:block}#map{width:100%;display:block;background:#f0f6f4;border-radius:9px}#info,#detail{margin-top:12px;display:block}#logs{height:190px;overflow:auto}#logs div{padding:6px 0;border-top:1px solid #edf2f1}#logs b{color:#687d7e;margin-right:12px;font:13px monospace}.event{padding:12px 0;border-top:1px solid #edf2f1;display:flex;gap:14px}.event img,#views img{width:108px;border-radius:6px}.event b{color:#ad420b}#views{display:flex;gap:10px;flex-wrap:wrap}#views a{font-size:12px}.warn{color:#b2440c}footer{color:#587677;font-size:13px} @media(max-width:780px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}main{padding:12px}article{padding:14px}}
+.speech[hidden]{display:none}.speech h2{margin:0}.speech p{margin-top:8px;overflow-wrap:anywhere}.speech small{display:block;margin-top:3px}
+.voice{font-size:13px;color:#536d72;background:#eff3f3;border-radius:6px;padding:3px 9px}
+.voice.ok{background:#dbede8;color:#02685b}.voice.warn{background:#ffe4d5;color:#98320b}
+#trial{padding:12px 18px;border-left:5px solid #bf550e;border-radius:9px;background:#fff0da;color:#803500;font-weight:600}#trial b{margin-right:16px;color:inherit;font-size:17px}
+</style>
+<main><header><div><small>VBOT　/　商业综合体巡检</small><h1>丽都巡检台</h1></div><nav><a href="report.html" id="report" hidden>本轮回放 ↗</a><a href="status.json">任务数据 ↓</a><b id="state">等待回传</b></nav></header>
+<aside id="trial" role="status" hidden><b>四点全程试跑</b>P5 尚未采集，本轮仅核对 P1 至 P4，未覆盖正式五点流程。</aside>
+<div class="metrics"><article><small>巡检时间</small><strong id="elapsed">00:00</strong></article><article><small>按序签到</small><strong id="hits">0 / 5</strong></article><article><small>高级别告警</small><strong id="alerts">0</strong></article><article><small>当前目标</small><strong id="target">—</strong></article></div>
+<div class="grid"><article><div class="row"><h2>现场画面</h2><small id="frame"></small></div><div class="stage"><span id="placeholder">等待相机</span><img id="live" alt=""></div><small id="info"></small></article><article><h2>路线与签到</h2><svg viewBox="0 0 430 302" id="map"></svg><small id="detail">等待定位</small></article></div>
+<div class="grid speech" id="speech" hidden>
+<article id="arrivalVoice"></article><article id="alarmVoice"></article>
+</div>
+<div class="grid"><article><h2>异常取证</h2><div id="events">暂无告警</div></article><article><h2>任务日志</h2><div id="logs"></div></article></div>
+<article><h2>观察点与签到照片</h2><div id="views">到点停稳后自动留图</div></article>
+<footer><p>本地签到与播报接口结果仅作核对。目标位置为估计值。页面只读，紧急情况请使用实体急停。</p></footer></main>
+<script>
+const $=id=>document.getElementById(id), put=(id,s)=>$(id).textContent=s, fmt=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':');
+function add(parent,tag,txt=''){let a=document.createElement(tag);a.textContent=txt;parent.append(a);return a}
+function photo(p,name){if(!/^(E\d+|view-[A-Z0-9-]+)\.jpg$/.test(name))return;let a=add(p,'a');a.href=name;a.target='_blank';add(a,'img').src=name;return a}
+function plot(d){
+ let m=$('map');m.replaceChildren();
+ const draw=(tag,attrs,text='')=>{let e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(let k in attrs)e.setAttribute(k,attrs[k]);e.textContent=text;m.append(e)};
+ let trail=d.poses.map(([t,x,y])=>({x,y})), route=d.config?.steps||[...(d.config?.points||[]),d.config?.finish].filter(Boolean), all=route.concat(trail,d.events);
+ if(!all.length){draw('text',{x:215,y:150,fill:'#718586','text-anchor':'middle'},'尚无地图路线');return}
+ let xs=all.map(p=>p.x),ys=all.map(p=>p.y),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),e=Math.max(...ys),s=Math.min(360/Math.max(1,b-a),235/Math.max(1,e-c)),x=p=>215+s*(p.x-(a+b)/2),y=p=>151-s*(p.y-(c+e)/2);
+ for(let [path,col] of [[route,'#bbceca'],[trail,'#068174']])draw('polyline',{points:path.map(p=>[x(p),y(p)].join(',')).join(' '),stroke:col,fill:'none','stroke-width':3});
+ for(let p of route){let hit=d.config.points.slice(0,d.hits.length).some(q=>p.id===q.id);draw('circle',{cx:x(p),cy:y(p),r:5,fill:hit?'#098576':'#527172'});if(/^P\d|^END|^S$/.test(p.id))draw('text',{x:x(p),y:y(p)-10,'text-anchor':'middle',fill:'#223838'},p.id)}
+ for(let p of d.events)draw('circle',{cx:x(p),cy:y(p),r:5,fill:'#ea763a'});
+ if(trail.length)draw('circle',{cx:x(trail.at(-1)),cy:y(trail.at(-1)),r:8,fill:'#0b9297',stroke:'white','stroke-width':3})
+}
+function latestVoice(target,title,list){
+ const box=$(target);
+ box.replaceChildren();
+ const row=add(box,'div');row.className='row';
+ add(row,'h2',title);
+ if(!list?.length){add(box,'small','暂无播报记录');return}
+ const item=list.at(-1),status=item.voice||'状态未知';
+ const badge=add(row,'b',status);
+ badge.className='voice'+(status==='播放完成'?' ok':/失败|中断|取消|未确认/.test(status)?' warn':'');
+ add(box,'p',item.speech||'未记录播报内容');
+ const times=[['queued','排队'],['accepted','受理'],['ended','结束']]
+  .filter(([key])=>Number.isFinite(item[key])).map(([key,label])=>label+' '+fmt(item[key]));
+ add(box,'small',[item.id,...times].join('　'));
+}
+let lastFrame=-1;
+async function poll(){
+ try{
+ let res=await fetch('status.json',{cache:'no-store'});if(!res.ok)throw Error();let d=await res.json(),s=d.telemetry||{},demo=d.demo,done=!['静态预览','记录中'].includes(d.state);
+ put('state',demo?'离线演练 · 合成数据':d.state);$('state').className='';$('report').hidden=!done;
+ const trial=d.config?.trial==='lidu-4';
+ $('trial').hidden=!trial;
+ put('elapsed',fmt(d.time));put('hits',d.hits.length+' / '+(trial?4:5));put('alerts',d.events.length);put('target',s.target||'—');
+ if(d.frame_time>=0 && d.frame_time!==lastFrame){$('live').src='latest.jpg?t='+d.frame_time;lastFrame=d.frame_time;put('frame',fmt(lastFrame))}
+ if(demo)put('placeholder','合成演练没有相机画面');
+ put('info',demo?'打开本轮回放可拖动时间轴':(s.version||'')+'　电量 '+(s.battery??'—')+'% '+(s.charging?' · 已连接充电器':'')+'　'+(s.blocked?'前方近障':'')+'　'+(s.projection||''));
+ put('detail',demo?'演练轨迹 · 仅用于测试':(s.map||'未载入地图')+'　'+(s.loc===3?'定位跟踪中':'定位未就绪')+'　'+({moving:'前往目标',speaking:'停稳播报中',blocked:'前方受阻',paused:'暂停',done:'到达',next:'停稳'}[s.phase]||''));
+ $('speech').hidden=!d.announcements&&!d.notices?.length;
+ latestVoice('arrivalVoice','最近到点播报',d.announcements);
+ latestVoice('alarmVoice','最近告警播报',d.notices);
+ plot(d);$('events').replaceChildren();if(!d.events.length)put('events','暂无告警');
+ for(let a of [...d.events].reverse()){let note=d.notices?.find(n=>n.id===a.id),r=add($('events'),'div');r.className='event';if(!demo)photo(r,a.photo);let v=add(r,'div');add(v,'b',a.id+'　'+a.category+' · '+a.status);add(v,'div',fmt(a.first??a.t)+'　'+(note?.source||'合成坐标')+' ('+a.x.toFixed(2)+', '+a.y.toFixed(2)+')');add(v,'small',note?.voice||'合成事件')}
+ $('logs').replaceChildren();for(let l of d.log.slice(-50).reverse()){let r=add($('logs'),'div');add(r,'b',fmt(l.t));add(r,'span',l.msg)}
+ if(d.views?.length){$('views').replaceChildren();for(let v of d.views){let a=photo($('views'),v.photo);if(a)add(a,'div',v.id+'　'+fmt(v.t))}}
+ }catch(e){put('state','回传中断 · 等待连接');$('state').className='warn'}
+ setTimeout(poll,900)
+}poll()
+</script></html>

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>丽都实地采点 · 大头</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#123b40;--dim:#536f70;--jade:#006e62;--fog:#edf3ee;--rule:#dce6df;--gold:#94430d;--red:#ad2c2e;--blue:#2058a0}
+body{margin:0;background:var(--fog);color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1150px;margin:auto;padding:16px 21px 32px}
+h1,h2,p,figure,dl,dd,ol{margin:0}h1{font-size:24px;letter-spacing:.02em}h2{font-size:18px}
+small,dt,footer,figcaption,label{font-size:13px;color:var(--dim)}
+header,.line,.row,.points li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.line,.points li{justify-content:space-between}header{margin-bottom:12px}
+.logo{border-radius:12px;background:var(--jade);color:white;width:42px;height:42px;padding:7px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:8px;background:#e2ebe6;font-size:14px;font-weight:600}
+#online::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.ok{color:var(--jade)}.warn{color:var(--gold)}.bad{color:var(--red)}
+#online.ok{background:#d8ece5}#online.bad{background:#ffebea}
+.card{margin-bottom:12px;background:white;border:1px solid var(--rule);border-radius:16px;padding:14px 18px;min-width:0;overflow-wrap:anywhere}
+#notice{border-left:5px solid currentColor;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+#notice h2{font-size:19px}#notice p{font-weight:540;flex:1;min-width:200px}
+#notice.warn{background:#fffaf2}#notice.bad{background:#fff5f4}
+#map{overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
+dl>div{padding-left:14px;border-left:1px solid var(--rule)}dl>div:first-child{padding:0;border:0}
+dd{font-size:18px;font-weight:620}.actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(165px,.6fr);align-items:end;gap:12px;margin-top:12px}
+button,select{font:inherit;font-size:16px;background:white;color:var(--ink);border:1px solid #c9ddd6;border-radius:10px;min-height:46px;padding:7px 12px;cursor:pointer;touch-action:manipulation}
+select{display:block;width:100%;margin-top:4px;text-overflow:ellipsis}
+button:focus-visible,select:focus-visible{outline:3px solid #32837b;outline-offset:2px}
+#capture{background:var(--jade);color:white;font-weight:650;border:0}
+button:disabled,select:disabled,#capture:disabled{color:#5f7676;background:#e8edeb;border-color:var(--rule);cursor:default}
+#undo{font-size:14px;min-height:40px;background:white;color:var(--gold)}
+#undo:disabled{color:#869595}
+#next{font-size:20px;color:var(--jade);margin-top:4px}
+#note{margin-top:9px;color:var(--dim);font-size:13px}
+#reply,#last{margin-top:6px;font-weight:600}
+.points{padding:0;list-style:none;max-height:240px;overflow:auto}
+.points li{border-top:1px solid var(--rule);margin-top:8px;padding-top:8px;gap:3px}
+.points b{color:var(--blue);margin-right:8px}#emptyList{margin-top:6px}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.maps figure{padding:0;overflow:hidden}
+figure .line,figcaption{padding:11px 15px}
+.canvas{height:clamp(260px,38vh,414px);background:#f6f9f6;border-block:1px solid var(--rule);display:grid;place-items:center;grid-template-columns:100%;grid-template-rows:100%}
+#track,#grid{width:100%;height:100%;display:block;object-fit:contain}
+.empty{text-align:center;padding:12px;font-size:14px;color:var(--dim)}
+#zoom{font-size:14px;color:var(--jade);min-height:34px}
+dialog{border:0;border-radius:16px;width:min(96vw,1400px);max-height:94vh;padding:14px;color:var(--ink)}
+dialog::backdrop{background:#0e292acc}
+#large{overflow:auto;max-height:77vh;background:var(--fog);margin-top:10px}
+#large img{display:block;min-width:100%;image-rendering:pixelated}
+footer{line-height:1.7}
+#draft{border-left:5px solid var(--gold);background:#fffaf2;color:var(--gold);font-weight:600}
+#draft a{color:var(--jade);padding:4px 0}#draft p{font-size:14px;font-weight:500;margin-top:4px}
+body.drafting .maps{grid-template-columns:minmax(0,1fr)}
+@media(max-width:780px){
+main{padding:12px}.maps{grid-template-columns:minmax(0,1fr);gap:0}
+.card{padding:12px 14px;margin-bottom:10px}.logo{display:none}h1{font-size:21px}
+#notice{display:block}#notice h2{font-size:18px;margin-bottom:2px}
+dl>div{padding-left:9px}dd{font-size:16px}.canvas{height:300px}
+}
+@media(max-width:510px){
+main{padding:10px}header{gap:4px}.card{padding:11px 12px}.actions{grid-template-columns:1fr;gap:8px;margin-top:6px}
+#capture{min-height:49px}#next{font-size:18px}
+.metrics{grid-template-columns:1fr 1fr;gap:8px 0}.metrics>div:nth-child(odd){padding:0;border:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="row"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M23 6H6v20h14"/><circle cx="24" cy="6" r="4"/><circle cx="21" cy="26" r="4"/></svg>
+<div><h1 id="title">丽都实地采点</h1><small id="device">大头 · Vbot</small></div></div>
+<div class="row"><span class="pill" id="online">连接中</span><span class="pill" id="battery">电量 —</span></div>
+</header>
+<section class="card" id="draft" hidden>
+<div class="line"><strong>建图采点草稿 · 待校验</strong><a href="http://127.0.0.1:8791/" target="_blank" rel="noopener noreferrer">查看实时栅格 ↗</a></div>
+<p>停稳约 4 秒，再按现场顺序选择任一未标注点。可用 V 增加途经点。草稿仅存于 Mac，保存地图后需复核，不能与正式坐标混用。</p>
+</section>
+<section class="card warn" id="notice" aria-live="polite">
+<h2 id="phase">等待定位</h2><p id="advice">请先保持静止，等待机载状态。</p>
+</section>
+<section class="card">
+<div class="line"><h2 id="stationTitle">下一站</h2><small id="counter">已记录 —</small></div>
+<h2 id="next">等待读取路线</h2>
+<div class="actions"><label>本次记录点位<select id="choice" disabled><option>等待可选点位</option></select></label>
+<button id="capture" type="button" disabled>记录当前点位</button></div>
+<p id="reply" role="alert" hidden></p>
+<p id="last" class="ok" role="status" hidden></p>
+<p id="note">现场手动遥控，停稳后再记录。P3 按现场顺序选择。定位丢失请立即停稳，保持实体急停可用。本页不会驱动机器狗。</p>
+</section>
+<section class="card">
+<div class="line"><strong id="map">地图　—</strong><small id="age">等待更新</small></div>
+<dl class="metrics">
+<div><dt>机身姿态</dt><dd id="posture">—</dd></div>
+<div><dt>X 坐标</dt><dd id="x">—</dd></div>
+<div><dt>Y 坐标</dt><dd id="y">—</dd></div>
+<div><dt>机头航向</dt><dd id="yaw">—</dd></div>
+</dl>
+</section>
+<section class="card">
+<div class="line"><h2 id="listTitle">已记录点位</h2><button id="undo" type="button" disabled>撤销上一点</button></div>
+<small id="emptyList">还没有记录</small>
+<ol class="points" id="points"></ol>
+</section>
+<div class="maps">
+<figure class="card">
+<div class="line"><h2>机载坐标轨迹</h2><small>X 向右 · Y 向上</small></div>
+<div class="canvas"><svg id="track" role="img" aria-label="本轮和上轮轨迹、已记录点和机身航向" viewBox="0 0 520 310" hidden></svg><p id="empty" class="empty">等待轨迹</p></div>
+<figcaption id="legend">灰虚线为上轮参考，绿线为本轮轨迹，蓝点为已记录位置。机头箭头仅在定位有效时显示。</figcaption>
+</figure>
+<figure class="card" id="gridCard">
+<div class="line"><h2>机载栅格</h2><button id="zoom" type="button" hidden>放大查看</button></div>
+<div class="canvas"><img id="grid" alt="已保存的机载栅格图" hidden><p class="empty" id="gridHint">等待地图预览</p></div>
+<figcaption>原始栅格与机载轨迹分开显示。只能记录机器狗当前实测位置。</figcaption>
+</figure>
+</div>
+<footer>点位记录采用机载坐标，角度单位为度。请按实际环境核对方向和可通行范围。</footer>
+</main>
+<dialog id="viewer"><div class="line"><h2>机载栅格原图</h2><button id="close" type="button">关闭</button></div><div id="large"><img id="big" alt="机载原始栅格"></div></dialog>
+<script>
+'use strict';
+const by=id=>document.getElementById(id),num=Number.isFinite,fmt=(v,n=2,u='')=>num(v)?v.toFixed(n)+u:'—';
+function put(id,txt,cls){const e=by(id);if(e.textContent!==txt)e.textContent=txt;if(cls!==undefined)e.className=cls}
+const textOf=p=>!p?'—':p.id+(p.label&&p.label!==p.id?' · '+p.label:'');
+const options=()=>Array.isArray(data?.options)?data.options:[];
+const points=()=>Array.isArray(data?.points)?data.points:[];
+const versionOK=()=>Number.isSafeInteger(data?.version);
+const mapping=()=>data?.mapping===true;
+const fix=()=>{
+ const s=data?.s;
+ if(!data?.online||!s||s.odom!==2||![s.x,s.y,s.yaw].every(num))return false;
+ if(mapping())return s.mode===2&&s.map_status===1;
+ return !!(data.map&&(s.map===undefined||s.map===data.map)&&s.mode===3&&s.loc===3&&s.map_status===4);
+};
+let shownMode;
+function showMode(){
+ const active=mapping();
+ if(shownMode===active)return;
+ shownMode=active;by('draft').hidden=!active;by('gridCard').hidden=active;
+ document.body.classList.toggle('drafting',active);
+ put('title',active?'丽都同步建图采点':'丽都实地采点');
+ document.title=by('title').textContent+' · 大头';
+ put('stationTitle',active?'选择现场点位':'下一站');
+ put('listTitle',active?'本轮草稿点位':'已记录点位');
+ put('legend',active?'绿线为本轮建图轨迹，蓝点为草稿位置，箭头为机头方向。':'灰虚线为上轮参考，绿线为本轮轨迹，蓝点为已记录位置。机头箭头仅在定位有效时显示。');
+ by('track').setAttribute('aria-label',active?'本轮建图轨迹、草稿点和机身航向':'本轮和上轮轨迹、已记录点和机身航向');
+ if(by('viewer').open)by('viewer').close();
+ by('grid').onload=by('grid').onerror=null;
+ by('grid').removeAttribute('src');by('big').removeAttribute('src');gridMap='';gridRetry=0;
+ lastOptions='';accepted=null;result('','');
+}
+let data=null,seen=0,sending=false,polling=false,lastOptions='',listKey='',accepted=null,hold=0,gridMap='',gridRetry=0,epoch=0;
+const fresh=()=>data&&performance.now()-seen<2900;
+const enabled=()=>!!(fresh()&&versionOK()&&!data.busy&&!sending&&accepted!==data.version&&performance.now()>hold);
+function controls(){
+ const id=by('choice').value;
+ by('choice').disabled=!enabled()||options().length<2;
+ by('capture').disabled=!(enabled()&&fix()&&data.ready===true&&options().some(p=>p.id===id));
+ by('undo').disabled=!(enabled()&&data.online&&points().length);
+ put('capture',sending?'提交中…':id?(mapping()?'记录草稿 · ':'记录 ')+id:'记录当前点位');
+}
+function result(msg,cls){put('reply',msg||'',cls);by('reply').hidden=!msg}
+function showList(){
+ const ps=points(),key=JSON.stringify(ps);
+ put('counter','已记录 '+ps.length+' 个点位');
+ if(key===listKey)return;
+ listKey=key;by('emptyList').hidden=ps.length>0;
+ const lines=ps.map(p=>{
+  const row=document.createElement('li'),name=document.createElement('span'),id=document.createElement('b'),coord=document.createElement('small');
+  id.textContent=p.id;name.append(id,document.createTextNode(p.label||''));coord.textContent='X '+fmt(p.x)+' m　Y '+fmt(p.y)+' m　'+fmt(p.yaw,1,'°');
+  row.append(name,coord);return row;
+ });
+ by('points').replaceChildren(...lines);by('points').scrollTop=by('points').scrollHeight;
+}
+function updateChoice(){
+ const list=options(),next=data.next,key=JSON.stringify([data.version,list,next]);
+ by('next').hidden=mapping();
+ put('next',next?textOf(next):list.length?'请选择采点位置':points().length?'当前无待采点位':'等待采点计划');
+ if(lastOptions===key)return;
+ lastOptions=key;
+ by('choice').replaceChildren(...(list.length?list.map(p=>new Option(textOf(p),p.id)): [new Option('暂无可选点位','')]));
+ if(list.some(p=>p.id===next?.id))by('choice').value=next.id;
+}
+function draw(){
+ const graph=by('track'),valid=p=>Array.isArray(p)&&num(p[0])&&num(p[1]);
+ const ref=mapping()?[]:(data.reference||[]).filter(valid),trail=(data.trail||[]).filter(valid);
+ const dots=points().filter(p=>num(p.x)&&num(p.y)),now=fix()?[data.s.x,data.s.y]:null;
+ const coords=[...ref,...trail,...dots.map(p=>[p.x,p.y])];if(now)coords.push(now);
+ by('empty').hidden=!!coords.length;graph.toggleAttribute('hidden',!coords.length);if(!coords.length)return;
+ let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
+ for(const [x,y] of coords){l=Math.min(x,l);r=Math.max(x,r);b=Math.min(y,b);t=Math.max(y,t)}
+ const scale=Math.min(424/Math.max(2,r-l),244/Math.max(2,t-b));
+ const X=x=>260+(x-(l+r)/2)*scale,Y=y=>155-(y-(b+t)/2)*scale;
+ const frag=document.createDocumentFragment(),add=(kind,attrs,label)=>{
+  const el=document.createElementNS('http://www.w3.org/2000/svg',kind);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+  if(label)el.textContent=label;frag.appendChild(el);
+ };
+ const stroke=(line,color,width,dash)=>{if(line.length>1)add('polyline',{points:line.map(([x,y])=>X(x).toFixed(1)+','+Y(y).toFixed(1)).join(' '),fill:'none',stroke:color,'stroke-width':width,'stroke-dasharray':dash,'stroke-linejoin':'round','stroke-linecap':'round'})};
+ stroke(ref,'#8a989a',3,'7 7');stroke(trail,'#007c69',3.6,'none');
+ const labels=[];
+ for(const p of dots.slice().reverse()){
+  const x=X(p.x),y=Y(p.y);
+  add('circle',{cx:x,cy:y,r:6,fill:'#2058a0',stroke:'#fff','stroke-width':2});
+  if(p.id.startsWith('V-')||labels.some(([u,v])=>Math.abs(u-x)<48&&Math.abs(v-y)<18))continue;
+  labels.push([x,y]);add('text',{x,y:y-13,'font-size':14,'font-weight':650,'text-anchor':'middle',fill:'#2058a0',stroke:'#f6f9f6','stroke-width':4,'paint-order':'stroke'},p.id);
+ }
+ if(now)add('path',{d:'M13 0 -9 8 -5 0 -9 -8 Z',transform:'translate('+X(now[0])+' '+Y(now[1])+') rotate('+(-data.s.yaw*180/Math.PI)+')',fill:'#006e62',stroke:'white','stroke-width':1.7});
+ graph.replaceChildren(frag);
+}
+function preview(){
+ if(mapping()||!data.map||gridMap===data.map||performance.now()<gridRetry)return;
+ gridMap=data.map;by('grid').hidden=true;by('zoom').hidden=true;by('gridHint').hidden=false;
+ by('grid').onload=()=>{by('grid').hidden=false;by('zoom').hidden=false;by('gridHint').hidden=true};
+ by('grid').onerror=()=>{gridMap='';gridRetry=performance.now()+8000;put('gridHint','机载栅格暂不可用')};
+ by('grid').src='/grid.png';
+}
+by('zoom').onclick=()=>{by('big').src=by('grid').src;by('viewer').showModal()};
+by('close').onclick=()=>by('viewer').close();
+function render(d,started){
+ data=d;seen=started;showMode();
+ const ok=!!d.online,s=d.s||{},located=fix(),good=located&&d.ready&&!d.busy;
+ put('device','大头'+(d.ip?'　'+d.ip:''));put('online',ok?'在线':'离线','pill '+(ok?'ok':'bad'));
+ put('battery','电量 '+(ok?fmt(s.battery,0,'%'):'—'));
+ const phase=!ok?'连接中断':mapping()?(!located?'建图跟踪未就绪':good?'建图中 · 可记录草稿':d.busy?'建图中 · 正在采集':'建图中 · 等待停稳'):!located?(s.loc===5?'重定位中':'定位未就绪'):d.busy?'正在采集':good?'定位有效 · 可记录':'等待采点条件';
+ put('phase',phase);by('notice').className='card '+(!ok?'bad':good?'ok':'warn');
+ put('advice',!ok?d.reason||'请保持静止并检查设备连接。':d.advice||(located?'停稳后确认点位名称。':'请停止移动，等待机载定位。'));
+ put('map',mapping()?'本轮建图坐标 · 待校验':'地图　'+(d.map||'—'));put('age',ok?'每秒更新':'等待恢复');
+ put('posture',ok?d.posture||'—':'—');
+ put('x',located?fmt(s.x,2,' m'):'—');put('y',located?fmt(s.y,2,' m'):'—');put('yaw',located?fmt(s.yaw*180/Math.PI,1,'°'):'—');
+ put('last',d.last||'');by('last').hidden=!d.last;
+ if(accepted!==null&&accepted!==d.version)accepted=null;
+ updateChoice();showList();controls();draw();preview();
+}
+function offline(){
+ data=null;seen=0;epoch++;
+ put('online','离线','pill bad');put('phase','连接中断');put('advice','请停止移动，核对现场和机载连接。');
+ by('notice').className='card bad';put('age','等待恢复');put('battery','电量 —');
+ for(const id of ['posture','x','y','yaw'])put(id,'—');
+ by('track').setAttribute('hidden','');by('empty').hidden=false;put('empty','等待轨迹更新');controls();
+}
+async function api(path,body){
+ const a=new AbortController(),timer=setTimeout(()=>a.abort(),body?12000:2300);
+ try{
+  const opts={cache:'no-store',redirect:'error',mode:'same-origin',signal:a.signal};
+  if(body)Object.assign(opts,{method:'POST',headers:{'Content-Type':'application/json','X-Lidu-Token':'SESSION_TOKEN'},body:JSON.stringify(body)});
+  const r=await fetch('/'+path,opts),d=await r.json();
+  if(!r.ok||(body&&!d.ok)){const err=Error(d.error||'请求被拒绝');err.refused=r.status>=400&&r.status<500;throw err}
+  return d;
+ }finally{clearTimeout(timer)}
+}
+async function poll(){
+ if(polling||sending)return;
+ polling=true;const started=performance.now(),id=epoch;
+ try{const d=await api('state');if(id===epoch&&!sending)render(d,started)}
+ catch{if(id===epoch&&!sending)offline()}
+ finally{polling=false}
+}
+async function submit(action){
+ const undo=action==='undo',id=by('choice').value;
+ controls();if(by(undo?'undo':'capture').disabled)return;
+ const version=data.version;
+ if(undo&&!confirm('确认撤销最近记录的 '+textOf(points().at(-1))+'？'))return;
+ if(!enabled()||data.version!==version){result('状态已变化，请重新核对。','warn');poll();return}
+ sending=true;epoch++;controls();result(undo?'正在撤销…':'正在记录 '+id+'，请保持静止。','ok');
+ try{
+  await api(action,undo?{version}:{version,id});accepted=version;
+  result(undo?'已撤销上一点。':(mapping()?'已记录草稿 ':'已记录 ')+id+'。','ok');
+ }catch(e){
+  if(e.refused)result(e.message,'bad');
+  else result('未收到有效回执，请核对点位列表后再操作。','bad');
+ }finally{
+  hold=performance.now()+1100;sending=false;controls();poll();
+ }
+}
+by('choice').onchange=()=>{result('','');controls()};
+by('capture').onclick=()=>submit('capture');by('undo').onclick=()=>submit('undo');
+setInterval(poll,1000);
+setInterval(()=>{if(!sending){if(data&&!fresh())offline();else controls()}},350);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)epoch++;else{offline();poll()}});
+poll();
+</script>
+</body>
+</html>

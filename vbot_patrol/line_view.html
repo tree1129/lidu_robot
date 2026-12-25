@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>起跑线配准 · 丽都巡检</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f3;color:#132f36;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1520px;margin:auto;padding:24px}header,.flex,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}header{margin-bottom:18px}h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:.5px}h2{font-size:18px}small,p,label{font-size:13px;color:#536d70}small{display:block}.pill{border-radius:7px;background:#fff0d4;color:#86500e;padding:8px 12px;font-size:14px;font-weight:600}.grid{display:grid;grid-template-columns:minmax(0,1fr) 338px;gap:16px}.card{background:white;border:1px solid #d4e2dc;border-radius:16px;overflow:hidden}nav{padding:13px;gap:6px}button,input{color:inherit;font:inherit;outline-offset:3px}button{cursor:pointer;line-height:1.4;padding:9px 13px;border:1px solid #ceddd8;background:white;border-radius:9px;font-weight:600;font-size:14px}button:hover{background:#f2f9f5}button:disabled{opacity:.48;cursor:default}button.on{background:#d9f0e9;border-color:transparent;color:#006755}.main{background:#007360;color:white;border-color:#007360}.main:hover{background:#005e4d}.map{position:relative;background:#102731}canvas{width:100%;height:clamp(455px,65vh,750px);display:block;cursor:crosshair;touch-action:none}.zoom{position:absolute;top:12px;right:12px;display:grid;gap:6px}.zoom button{width:36px;line-height:1;font-size:21px;padding:6px}.legend{padding:12px 15px;color:#4a6365;font-size:13px;gap:11px}.legend b{font-size:16px}.bar{color:#cce1df;background:#17343c;padding:9px 16px;font-size:13px}.side{padding:18px;display:flex;flex-direction:column;gap:14px}section{border-top:1px solid #e3ebe6;padding-top:14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}strong{font-size:25px;display:block;letter-spacing:-.5px}.stats span{font-size:17px}.values{color:#036757;font-size:19px;font-weight:650;display:flex;justify-content:space-between;gap:12px;margin:10px 0}.values small{font-weight:400}input{min-width:0;width:100%;border:1px solid #cbdcd4;border-radius:7px;padding:8px 5px 8px 8px;font-size:14px}label{flex:1;min-width:70px}label input{margin-top:4px}#message{background:#f1f6f3;padding:10px 12px;border-radius:9px;color:#325953;overflow-wrap:anywhere}.full{width:100%}.blue{color:#006b5b}.cap{font:600 12px/1.5 -apple-system,sans-serif;letter-spacing:1px;color:#317568;margin-bottom:4px}footer{margin-top:14px;font-size:13px;color:#526b6d}.hint{margin:6px 0 12px}#subtitle{overflow-wrap:anywhere}#loc{font-size:12px;color:#52736d}.status{font-size:12px;letter-spacing:.35px;color:#00745c}.buttonrow{display:flex;gap:9px;margin-top:11px}.buttonrow button{flex:1}.right{margin-left:auto}.markLegend{white-space:nowrap}#result.warn{color:#985716}
+@media(max-width:970px){main{padding:14px}.grid{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;align-content:start}.side>div,.side>section{min-width:0}canvas{height:52vh;min-height:340px}.mapcard{min-height:0}.side>section{border:0;padding:0}}@media(max-width:610px){main{padding:10px}.side{display:flex}h1{font-size:22px}nav button{font-size:13px;padding:8px}.legend{gap:6px 11px}.side>section{border-top:1px solid #e3ebe6;padding-top:12px}canvas{height:45vh;min-height:310px}.pill{padding:6px 10px}}
+#frontInfo{background:#eaf5fc;border-top:0;padding:12px 14px;border-radius:12px;color:#184c68;margin-top:8px}
+#frontInfo[hidden]{display:none}
+#frontInfo p{margin:4px 0;font-size:14px}
+#frontFocus{font-size:14px;color:#145d86;border:1px solid #b4d5e7;background:#fff;padding:6px 10px}
+</style></head>
+<body><main>
+<header><div><div class="cap">丽都巡检　/　大头　·　V2</div><h1>起跑线与雷达点云配准</h1><small id="subtitle"></small></div><span class="pill">采样时未定位 · 不控制机器狗</span></header>
+<div class="grid"><div class="card mapcard">
+<nav><button id="local" class="on">起点局部</button><button id="all">查看全程</button><button id="seed" class="right">手动位置</button><button id="after" class="on">配准后</button><button id="toggle" aria-pressed="true" class="on">点云</button></nav>
+<div class="map"><canvas id="map" aria-label="第二张地图、原实测路线、手动起点和雷达点云，点击设置起点"></canvas><div class="zoom"><button id="plus" title="放大">+</button><button id="minus" title="缩小">−</button></div></div>
+<div class="bar" id="mapNote">点击标记机身中心，拖动平移，滚轮缩放。箭头表示机头方向。</div>
+<div class="legend flex"><span class="markLegend"><b style="color:#657c90">▪</b> 旧图障碍栅格</span><span class="markLegend"><b style="color:#008b7e">●</b> 雷达投影</span><span class="markLegend"><b style="color:#b66a13">＋</b> 手动标记</span><span class="markLegend"><b style="color:#336adb">◇</b> 原 S 点</span><span class="markLegend"><b style="color:#854bbb">┄</b> 首程参考路线</span></div>
+</div>
+<aside class="card side"><div><div class="row"><h2 id="result">配准起点</h2><span id="flag" class="status"></span></div>
+<div class="values"><div><small>X / 米</small><span id="x"></span></div><div><small>Y / 米</small><span id="y"></span></div><div><small>机头方向</small><span id="yaw"></span></div></div>
+<p id="offset"></p><p id="reference" class="hint" hidden></p></div>
+<section><div class="stats"><div><small>20 厘米内占比</small><strong id="share"></strong></div><div><small>两批位置差</small><strong id="gap"></strong></div></div>
+<p class="hint" id="summary"></p><p>占比按筛选后投影点到最近障碍像素的距离计算，不代表定位成功率。</p></section>
+<section id="frontInfo" hidden><div class="row"><h2>● 前方参考点</h2><button id="frontFocus">放大查看</button></div>
+<p id="frontDesc"></p><p id="frontNote"></p></section>
+<section id="editor"><div class="row"><h2>调整起点</h2><button id="reset">恢复初始</button></div>
+<p class="hint">点击图中机身中心，或直接填写坐标。朝向以向右为 0°，逆时针为正。</p>
+<div class="flex"><label>X / 米<input id="mx" type="number" step="0.01"></label><label>Y / 米<input id="my" type="number" step="0.01"></label><label>朝向 / °<input id="ma" type="number" step="0.1" min="-180" max="180"></label></div>
+<div class="buttonrow"><button id="compute" class="main">重新配准</button><button disabled id="save">另存标记</button></div>
+</section>
+<div><p id="message" role="status">现场确认的起跑线已配准并单独保存，原图、原 S 点和五个签到点保持不变。</p><p class="hint" id="loc">只在本机保存。不会改变机载 SLAM 状态或触发导航。</p></div>
+</aside></div>
+<footer>两批静止采样 · 共 36 帧　/　V2 栅格分辨率 5 厘米　/　图示采用首程参考坐标，空白区域未验证通行性。配准使用雷达水平投影，不包含高度匹配。</footer>
+</main>
+<script>
+const D=__PAYLOAD__, key='__APIKEY__', el=id=>document.getElementById(id), box=el('map'), c=box.getContext('2d');
+const fullRoute=D.steps,init=D.record;
+const aligned=!!D.preferred_start?.manual&&D.snapshot===D.preferred_start.snapshot;
+const initialSeed=aligned?D.preferred_start.fit:init.seed;
+let result=init, seed=[...initialSeed], view=aligned?'seed':'after',dots=true,whole=false,dirty=false,busy=false,center=[.9,-.48],width=15,start=null,w,h,k;
+let showMessage=t=>el('message').textContent=t;
+el('subtitle').textContent=D.time+' 起采集　·　'+init.map;
+const fitLabel=D.snapshot?'估算机位':'配准起点';
+const startRadius=D.start_radius_m, hasRadius=Number.isFinite(startRadius)&&startRadius>0;
+const radiusLabel=hasRadius?Math.round(startRadius*100)+' 厘米':'';
+const preferred=D.preferred_start, circleCenter=preferred?preferred.fit:init.original;
+const radiusHint=hasRadius?(preferred?'粉色虚线圈以默认起点参考为中心，半径 ':'蓝色虚线圈以原 S 点为中心，半径 ')+radiusLabel+'。':'启动半径尚未载入，请重启本机核对服务。';
+if(preferred){
+ const legend=document.createElement('span');
+ legend.className='markLegend';legend.textContent='◎ 默认起点参考';legend.style.color='#963467';
+ document.querySelector('.legend').append(legend);
+ el('reference').hidden=false;
+ el('reference').textContent='紫线从手动起点连接到首个途经点。蓝色菱形保留原 S 点。启动仍需机载定位和位置复核。';
+}
+box.setAttribute('aria-label','点选采样时的机身中心。'+radiusHint);
+el('mapNote').textContent=radiusHint+'点击标记机身中心，拖动平移，滚轮缩放。';
+if(D.snapshot){
+ document.title='机位核对 · 丽都巡检';
+ document.querySelector('h1').textContent='手动核对机位';
+ document.querySelector('#editor h2').textContent='调整参考机位';
+ el('local').textContent='起点范围';
+ showMessage(aligned?'手动标记已与首程起点对齐。其余 46 个点保持原坐标。本页显示采样快照。':'本页使用上方时间采集的点云，不跟踪后续移动。');
+ const retry=document.createElement('button');retry.textContent='用 S 点核对';
+ retry.onclick=()=>{if(busy)return;seed=[...init.original];inputs();manual();submit('/fit')};
+ el('reset').before(retry);retry.hidden=!key;
+}
+const fmt=(n,i=2)=>n.toFixed(i);
+const front=D.front_reference;
+if(front){
+ const [x,y]=front.fit;
+ el('frontInfo').hidden=false;
+ el('frontDesc').textContent=front.site_time.slice(11,19)+' 采样 · X '+fmt(x,4)+' 米，Y '+fmt(y,4)+' 米';
+ el('frontNote').textContent='距手动标记约 '+fmt(front.distance_to_manual_m*100,1)+' 厘米，与 10:57 的点云估算位置相差约 '+fmt(front.distance_from_origin_fit_m*100,1)+' 厘米。仅作参考，不导航、不签到。';
+ const badge=document.createElement('button');badge.textContent='● 前方参考点';badge.style.color='#136390';
+ badge.title='放大查看独立标记';el('local').after(badge);
+ el('frontFocus').onclick=badge.onclick=()=>{center=[(x+circleCenter[0])/2,(y+circleCenter[1])/2];width=Math.max(1.15,1.08*box.clientWidth/box.clientHeight);whole=false;draw()};
+}
+function inputs(){['mx','my','ma'].forEach((id,i)=>el(id).value=fmt(seed[i],i===2?2:3))}
+function measure(){
+ w=box.clientWidth;h=box.clientHeight;k=w/width;const q=window.devicePixelRatio||1;
+ if(box.width!==Math.round(w*q)||box.height!==Math.round(h*q)){box.width=Math.round(w*q);box.height=Math.round(h*q)}
+ c.setTransform(q,0,0,q,0,0);
+}
+function xy(x,y){return [(x-center[0])*k+w/2,(center[1]-y)*k+h/2]}
+function world(x,y){return [center[0]+(x-w/2)/k,center[1]-(y-h/2)/k]}
+function line(a,b,col,lw=1){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}
+function circle(a,b,r,fill){c.fillStyle=fill;c.beginPath();c.arc(a,b,r,0,Math.PI*2);c.fill()}
+function tag(txt,a,b,col){c.font='600 13px sans-serif';const n=c.measureText(txt).width+14;
+ a=Math.max(4,Math.min(w-n-4,a)); b=Math.max(5,Math.min(h-29,b));
+ c.fillStyle='#102631ee';c.fillRect(a,b,n,24);c.fillStyle=col;c.fillText(txt,a+7,b+17)}
+function draw(){
+ measure();c.fillStyle='#102731';c.fillRect(0,0,w,h);
+ const spacing=width>45?5:width>24?2:width<2.5?.2:width<7?.5:1;
+ for(let i=Math.floor((center[0]-width/2)/spacing);i<=(center[0]+width/2)/spacing;i++){let a=xy(i*spacing,0)[0];line([a,0],[a,h],'#22404a')}
+ for(let i=Math.floor((center[1]-h/k/2)/spacing);i<=(center[1]+h/k/2)/spacing;i++){let b=xy(0,i*spacing)[1];line([0,b],[w,b],'#22404a')}
+ let s=Math.max(1.65,Math.min(9,.066*k));c.fillStyle='#a6b9c6';
+ for(let i=0;i<D.grid.length;i++){
+ let a=(D.grid[i][0]-center[0])*k+w/2,b=(center[1]-D.grid[i][1])*k+h/2;if(a>=-s&&a<=w+s&&b>=-s&&b<=h+s)c.fillRect(a-s/2,b-s/2,s,s)}
+ const preview=aligned&&dirty&&view==='seed';
+ const first=preview?seed:fullRoute[0].slice(1);
+ c.beginPath();c.moveTo(...xy(...first));
+ for(let i=1;i<fullRoute.length;i++)c.lineTo(...xy(fullRoute[i][1],fullRoute[i][2]));
+ c.setLineDash([5,5]);c.lineWidth=2;c.strokeStyle='#cea7ff';c.stroke();c.setLineDash([]);
+ for(let [id,x,y] of fullRoute){if(!/^P[1-5]$|^END$|^R1$/.test(id))continue;
+ const [a,b]=xy(x,y);if(a<0||a>w||b<0||b>h)continue;
+ circle(a,b,5,'#f4e5ff');tag(id==='END'?'终点':id==='R1'?'坡底':id,a+5,b+(id==='P5'?4:-24),'#f4e5ff')}
+ const [px,py,ang]=view==='after'?result.fit:seed,theta=ang*Math.PI/180,cs=Math.cos(theta),sn=Math.sin(theta);
+ if(dots){c.fillStyle='#35f0d4c9';for(const cloud of D.clouds){for(const [x,y] of cloud){
+ let [a,b]=xy(px+x*cs-y*sn,py+x*sn+y*cs);if(a<0||a>w||b<0||b>h)continue;
+ c.fillRect(a-1.4,b-1.4,2.8,2.8)}}}
+ const [ox,oy]=xy(...init.original),[mx,my]=xy(...seed),[ax,ay]=xy(px,py);
+ const [rx,ry]=xy(...circleCenter);
+ if(!whole&&hasRadius){c.save();circle(rx,ry,startRadius*k,preferred?'#ff94c21a':'#639bff22');c.setLineDash([5,4]);c.strokeStyle=preferred?'#ff99ca':'#91bbff';c.lineWidth=1.6;c.stroke();c.restore()}
+ if(ox>-20&&oy>-20&&ox<w+20&&oy<h+20){c.save();c.translate(ox,oy);c.rotate(Math.PI/4);c.lineWidth=2;c.strokeStyle='#91bbff';c.strokeRect(-5,-5,10,10);c.restore();if(!whole)tag('原 S',ox-48,oy+13,'#91bbff')}
+ if(!whole){line([mx-10,my],[mx+10,my],'#ffc465',2);line([mx,my-10],[mx,my+10],'#ffc465',2)}
+ c.save();c.translate(ax,ay);c.rotate(-theta);c.lineWidth=2;c.strokeStyle='#062f34';c.fillStyle=view==='after'?'#52f2ce':'#ffc465';c.beginPath();c.moveTo(18,0);c.lineTo(-9,-9);c.lineTo(-5,0);c.lineTo(-9,9);c.closePath();c.fill();c.stroke();c.restore();
+ if(ax>=0&&ay>=0&&ax<=w&&ay<=h)tag(view==='after'?fitLabel:preview?'标记预览':aligned?'手动起点':'手动标记',ax+14,ay-45,view==='after'?'#52f2ce':'#ffc465');
+ if(preferred&&rx>=0&&ry>=0&&rx<=w&&ry<=h){
+   c.save();circle(rx,ry,whole?7:14,'transparent');c.lineWidth=2.2;c.strokeStyle='#ff99ca';c.stroke();circle(rx,ry,3,'#ff99ca');c.restore();
+   if(!whole&&(!aligned||Math.hypot(ax-rx,ay-ry)>32))tag('默认参考',rx+15,ry+16,'#ff99ca');
+ }
+ if(front&&!whole){
+   const [fx,fy]=xy(...front.fit);
+   if(fx>0&&fy>0&&fx<w&&fy<h){
+     const ty=Math.min(h-32,fy+40),tx=Math.max(5,fx-119);
+     line([fx,fy],[tx+70,ty+3],'#72d6ff',1.6);
+     circle(fx,fy,7,'#102731');circle(fx,fy,5,'#72d6ff');circle(fx,fy,2,'#154c72');
+     tag(front.label,tx,ty,'#72d6ff');
+   }
+ }
+ let unit=spacing*k;c.fillStyle='#0b212ade';c.fillRect(12,h-42,unit+28,35);
+ line([24,h-16],[24+unit,h-16],'#dff4f2',2);c.fillStyle='#dff4f2';c.font='12px sans-serif';c.fillText(spacing+' m',24,h-23);
+ el('after').classList.toggle('on',view==='after');el('seed').classList.toggle('on',view==='seed');
+ el('local').classList.toggle('on',!whole);el('all').classList.toggle('on',whole);
+ el('toggle').classList.toggle('on',dots);el('toggle').setAttribute('aria-pressed',dots);
+}
+function refresh(){
+ const r=result,v=view==='seed'?seed:r.fit,n=r.batches.reduce((z,t)=>z+t.n,0),near=r.batches.reduce((z,t)=>z+t.within_20cm,0),before=r.batches.reduce((z,t)=>z+t.original_start_20cm,0);
+ el('x').textContent=dirty?'—':fmt(v[0],3);el('y').textContent=dirty?'—':fmt(v[1],3);el('yaw').textContent=dirty?'—':fmt(v[2])+'°';
+ el('share').textContent=dirty?'—':fmt(100*near/n,1)+'%';el('gap').textContent=dirty?'—':fmt(r.spread_m*100,1)+' cm';
+ el('offset').textContent=dirty?'请重新配准。':'距原 S 点 '+fmt(Math.hypot(v[0]-init.original[0],v[1]-init.original[1]))+' 米，方向差 '+fmt(Math.abs(v[2]-init.original[2]))+'°。';
+ el('summary').textContent=dirty?'重新配准后显示比较结果。':near+' / '+n+' 个投影点落入范围，按原 S 点计算为 '+fmt(100*before/n,1)+'%。';
+ el('flag').textContent=dirty?'位置已调整':r.consistent?'两批结果一致':'需复核';
+ el('result').textContent=dirty?'待配准':view==='seed'?(aligned&&r===init?'手动起点':'手动位置'):r.consistent?fitLabel:'候选点不一致';
+ if((D.snapshot||preferred)&&!dirty&&hasRadius){
+   const distance=Math.hypot(v[0]-circleCenter[0],v[1]-circleCenter[1]);
+   const originalDistance=Math.hypot(v[0]-init.original[0],v[1]-init.original[1]);
+   const originalText='距原 S 点约 '+fmt(originalDistance*100,1)+' 厘米';
+   const region='估算位于 '+radiusLabel+(distance>startRadius?' 圈外':' 圈内');
+   el('offset').textContent=preferred
+    ? '距默认参考点约 '+fmt(distance*100,1)+' 厘米，'+originalText+'。'+region+'。'
+    : originalText+' · '+region+'，仍需通过机载定位和启动检查';
+ }
+ el('result').classList.toggle('warn',!r.consistent);
+ el('after').disabled=dirty;el('save').disabled=!key||busy||dirty||!r.consistent||r===init;
+ el('compute').disabled=busy||!key;el('reset').disabled=busy;for(let id of ['mx','my','ma'])el(id).disabled=busy||!key;
+ draw()
+}
+function manual(){dirty=true;view='seed';showMessage('新标记仅供预览。重新配准可核对点云，另存标记不会修改机载路线。');refresh()}
+for(const id of ['mx','my','ma'])el(id).oninput=()=>{const a=['mx','my','ma'].map(s=>el(s).valueAsNumber);if(a.every(Number.isFinite)){seed=a;manual()}else{dirty=true;view='seed';refresh()}};
+function focusArea(){center=D.snapshot?[.1,-.12]:[.9,-.6];width=D.snapshot?4:Math.max(12,11*box.clientWidth/box.clientHeight);whole=false;draw()}
+el('local').onclick=focusArea;el('all').onclick=()=>{center=[-36,-4];width=Math.max(103,46*box.clientWidth/box.clientHeight);whole=true;draw()};
+el('after').onclick=()=>{view='after';refresh()};el('seed').onclick=()=>{view='seed';refresh()};
+el('toggle').onclick=()=>{dots=!dots;draw()};
+function zoom(v){width=Math.max(front?1:3,Math.min(155,width*v));whole=width>45;draw()}
+el('plus').onclick=()=>zoom(.7);el('minus').onclick=()=>zoom(1.4);box.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.14:.87)};
+box.onpointerdown=e=>{if(e.button!==0)return;box.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,...center]};
+box.onpointermove=e=>{if(!start)return;center=[start[2]-(e.clientX-start[0])/k,start[3]+(e.clientY-start[1])/k];draw()};
+box.onpointercancel=()=>start=null;
+box.onpointerup=e=>{let u=start;start=null;if(!u||Math.hypot(e.clientX-u[0],e.clientY-u[1])>4||busy||!key)return;
+ const a=world(e.offsetX,e.offsetY);if(whole){focusArea();return}
+ if(Math.hypot(a[0]-init.seed[0],a[1]-init.seed[1])>4){showMessage('此处超出本次采样核对范围，请在起跑线周围 4 米内选点。');return}
+ seed=[+fmt(a[0],3),+fmt(a[1],3),seed[2]];inputs();manual()};
+el('reset').onclick=()=>{seed=[...initialSeed];result=init;dirty=false;view=aligned?'seed':'after';inputs();focusArea();refresh();showMessage(aligned?'已恢复手动起点和首程轨迹。':'已恢复本次采样的初始标记和配准结果。')};
+async function submit(path){
+ if(!key||busy)return;
+ if(['mx','my','ma'].some(id=>!Number.isFinite(el(id).valueAsNumber)))return showMessage('请填写三个有效数字。');
+ busy=true;refresh();showMessage('正在分别核对两批点云…');
+ try{
+ const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Line-Token':key},body:JSON.stringify({seed})});const ans=await res.json();
+ if(!res.ok)throw Error(ans.error||'请刷新页面后重试');
+ result=ans.result;dirty=false;view='after';showMessage(ans.file?'已在本机另存 '+ans.file:result.consistent?'已重新配准。确认后可另存标记，原始记录不变。':'匹配与原始采样不一致或接近搜索边界，请调整初值。');
+ }catch(e){showMessage(e.message)}finally{busy=false;refresh()}
+}
+el('compute').onclick=()=>submit('/fit');el('save').onclick=()=>submit('/mark');
+if(!key){el('editor').hidden=true;el('mapNote').textContent='离线回看 · '+radiusHint+'拖动平移，滚轮缩放。';el('loc').textContent='当前为离线核对图，不读写机器人状态。'}
+inputs();focusArea();refresh();window.addEventListener('resize',draw)
+</script></body></html>

@@ -34,3 +34,8 @@ vbot_patrol/.session
 vbot_patrol/surveys/
 vbot_patrol/maps/
 vbot_patrol/saved_tracks/
+vbot_patrol/models/.download.*/
+vbot_patrol/archive/
+vbot_patrol/map_trials/
+rehearsal/narration.pcm
+rehearsal/frames/

@@ -1,0 +1,230 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>丽都巡检 · 比赛启动台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163c40;background:#edf3f0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1080px;margin:auto;padding:22px}header,.row,nav,.actions{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:.02em}h2{font-size:19px}h3{font-size:16px}
+header{margin:0 0 15px}.brand{display:flex;align-items:center;gap:12px}.logo{background:#006f63;border-radius:14px;height:49px;width:49px;display:grid;place-items:center;color:white}
+small,.soft{color:#5a7475;font-size:13px}strong{font-size:22px;line-height:1.6}b{font-weight:620}
+.badge{display:flex;gap:7px;align-items:center;padding:6px 12px;background:#deeae5;border-radius:18px;font-size:13px;font-weight:600}.badge:before{content:'';border-radius:50%;width:8px;height:8px;background:currentColor}
+.card{padding:19px;background:white;border:1px solid #d4e1dc;border-radius:18px;min-width:0}
+.controls{border-top:4px solid #006f63}.layout{display:grid;grid-template-columns:1.18fr 1fr;gap:14px;margin-top:14px}
+.actiongroup{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px;margin:15px 0 11px}
+button,a{font:inherit;color:#006b61;text-decoration:none;font-weight:600;cursor:pointer}button{border:1px solid #b8d4cc;background:white;border-radius:12px;padding:11px 8px}
+button:hover:not(:disabled){background:#e3f5ef}button:focus-visible,a:focus-visible{outline:3px solid #33a293;outline-offset:2px}
+.primary{background:#007566;color:white;border-color:#007566}.primary:hover:not(:disabled){background:#00564d}
+button:disabled{color:#758b88;background:#eef2f0;border-color:#e2eae6;cursor:default}.primary:disabled{background:#e0eae7;color:#56746e}
+.alert{color:#975313;background:#fff3dd}.good{color:#00695d;background:#dbf3e9}.status{border-radius:8px;padding:5px 10px;font-size:13px;font-weight:650}
+#reason{margin-top:8px;font-weight:600}#notice{font-size:14px;min-height:22px;overflow-wrap:anywhere}
+.data{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:15px 0}.metric{padding:12px;border:1px solid #d9e6e2;border-radius:13px}
+.metric strong{display:block;font-size:20px}.metric small{display:block}.signal{color:#007667}.warn{color:#9b530f}
+.health{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #e3ece7;font-size:14px}
+.route{background:#11343a;color:#e5f3ef;position:relative}.route small,.route .soft{color:#b6d4ce}.route a{color:#93f4d5;font-size:14px}
+#map{display:block;width:100%;margin:9px 0}.route .numbers{display:flex;gap:12px;justify-content:space-between}
+.numbers strong{display:block;color:white;font-size:19px}.route .row{flex-wrap:nowrap}.route hr{border:none;border-top:1px solid #32565b;margin:13px 0}
+footer{font-size:13px;color:#496565;margin:14px 2px}footer a{font-size:14px}footer p{margin-top:9px}
+details{margin-top:12px;color:#496565;font-size:14px}summary{cursor:pointer;font-weight:600}details p{margin-top:6px}
+.arrivals{margin-top:14px}
+.arrivals .actions,.arrivalTitle,.summaryLine{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.arrivals .actions{justify-content:flex-start}
+.arrivals button{padding:9px 16px}
+.arrivals .description{margin-top:4px}
+.arrivalBody{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 20px;margin-top:12px;padding:11px 13px;background:#f2f7f5;border-radius:12px}
+#arrivalReason,#arrivalNotice{overflow-wrap:anywhere}
+#arrivalNotice:not(:empty){margin-top:6px;color:#975313}
+#nearest{color:#006b61}
+.summaryLine{gap:4px 18px;font-size:14px;margin-top:10px}
+.summaryLine b{color:#006b61}
+#recent{margin-left:auto}
+#arrivalLog{padding-top:9px;border-top:1px solid #e3ece7;margin-top:10px}
+#receipts{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin-top:7px}
+.receipt{display:grid;grid-template-columns:minmax(78px,1.1fr) 1fr 1fr;gap:6px;align-items:center;padding:7px 0;border-top:1px solid #e3ece7;overflow-wrap:anywhere}
+.receipt small{display:block;font-size:12px;font-weight:400}
+.receipt a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:820px){#receipts{grid-template-columns:1fr}.arrivals .actions{width:100%}.arrivals .actions button{flex:1;padding:10px 4px}.arrivalBody{grid-template-columns:1fr}.summaryLine{column-gap:12px}#recent{margin-left:0;width:100%}}
+[hidden]{display:none!important}
+@media(max-width:820px){main{padding:14px}.layout{grid-template-columns:1fr}.data{margin:10px 0}.health{padding:7px 0}.card{padding:15px}.route{order:2}h1{font-size:22px}header{margin-bottom:12px}.logo{width:42px;height:42px}.actiongroup{margin:12px 0 9px}#map{max-height:280px}}
+@media(max-width:490px){main{padding:10px}.badge{font-size:12px}h1{font-size:20px}.logo{display:none}button{font-size:14px}.actiongroup{gap:6px;grid-template-columns:1fr 1fr}.primary{grid-column:1/-1}.metric{padding:9px}.metric strong{font-size:17px}.card{padding:13px}}
+</style></head>
+<body><main>
+<header><div class="brand"><div class="logo"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6H6v20h14M13 16h11m-5-5 5 5-5 5" stroke-linejoin="round"/><circle cx="23" cy="6" r="3"/><circle cx="23" cy="26" r="3"/></svg></div><div><h1>丽都巡检 · 比赛启动台</h1><small id="robot"></small></div></div><span id="network" class="badge">正在连接</span></header>
+<section class="card controls">
+<div class="row"><h2>五点巡检 · 首程</h2><span class="status alert" id="status">读取机载状态</span></div>
+<div id="reason">正在获取大头的实时状态…</div>
+<div class="actiongroup"><button id="relocate" disabled>原地重定位</button><button id="check" disabled>赛前检查</button><button id="launch" class="primary" disabled>▶　启动比赛</button></div>
+<div id="notice" role="status">启动比赛会打开发车终端，由现场人员确认发令。</div>
+<details><summary>现场发车与停止</summary>
+<p>先完成平地导航方向与制动测试，核对坡道、绕行和转弯。保持遥控和实体急停可用，确认拔线、通道安全、控制权独占。</p>
+<p>赛前检查通过后点击「启动比赛」。在前台终端选择首程，按提示核实现场条件，收到发令后再确认出发。全程保持终端打开。输入 p 或 q 并回车会结束本次任务。紧急情况请使用实体急停。</p>
+<p>本次接入的是 V2 五点实测首程试跑程序。网页不发送运动指令，也不能代替急停。</p></details></section>
+<section class="card arrivals" aria-labelledby="arrivalTitle">
+<div class="row">
+ <div>
+  <div class="arrivalTitle"><h2 id="arrivalTitle">到点播报与拍照</h2><span id="arrivalStatus" class="status alert" role="status">读取中</span></div>
+  <p class="soft description">遥控或原厂导航时使用。大头自动外放并拍照，不接管行走。</p>
+ </div>
+ <div class="actions">
+  <button id="arrival-start" class="primary" disabled>开启监听</button>
+  <button id="arrival-stop" disabled>暂停监听</button>
+  <button id="arrival-new" disabled>新一轮</button>
+ </div>
+</div>
+<div class="arrivalBody">
+ <b id="arrivalReason">正在读取监听状态…</b><b id="nearest">最近点 —</b>
+ <span class="soft">V2 定位有效时，每轮每点触发一次。定位丢失时暂停触发。</span><span id="arrivalRadius" class="soft"></span>
+</div>
+<div class="summaryLine">
+ <span>已到点 <b id="arrivedCount">—</b></span><span>播完 <b id="voiceCount">—</b></span><span>照片 <b id="photoCount">—</b></span>
+ <span id="recent" class="soft"></span>
+</div>
+<p id="arrivalNotice" role="status"></p>
+<details id="arrivalLog"><summary>查看 12 处点位与照片</summary>
+ <p class="soft">包含 5 个签到点、6 个观察点和终点。这里只记录到点情况，不代表赛事平台已签到。</p>
+ <div id="receipts"></div>
+</details>
+<p class="soft description">使用上方「启动比赛」时，项目会自行播报和拍照。请先暂停监听，再做赛前检查。</p>
+</section>
+<div class="layout">
+<section class="card"><div class="row"><h2>定位与设备</h2><small id="fresh">—</small></div>
+<div class="data"><div class="metric"><small>机载 SLAM 跟踪</small><strong id="slam">—</strong><small id="statecode">等候设备</small></div>
+<div class="metric"><small id="metricName">本机点云估算</small><strong id="offset">—</strong><small id="cloudTime">距机载路线起点</small></div></div>
+<div class="health"><span>V2 地图</span><b id="mapstate">—</b></div><div class="health"><span>雷达与里程计</span><b id="sensors">—</b></div>
+<div class="health"><span>站姿与电池</span><b id="health">—</b></div><div class="health"><span>最后一次预检</span><b id="last">尚未检查</b></div>
+<p class="soft" id="selection"></p></section>
+<section class="card route"><div class="row"><h2>实测路线</h2><a href="http://127.0.0.1:8797/" target="_blank" rel="noopener">实时点云 ↗</a></div>
+<svg id="map" viewBox="0 0 460 240" role="img" aria-label="从起点经过五处签到、六个观察点至终点的已保存首程"></svg>
+<div class="numbers"><span><small>路径长度</small><strong id="length"></strong></span><span><small>签到点</small><strong>5 个</strong></span><span><small>观察点</small><strong>6 个</strong></span><span><small>指令限速</small><strong>0.18 m/s</strong></span></div>
+<hr><p class="soft">● 签到　◆ 观察　·　计划路线，不代表实际进度</p></section></div>
+<footer><nav><a href="http://127.0.0.1:8794/" target="_blank" rel="noopener">真机与全程模拟 ↗</a><a href="http://127.0.0.1:8795/#forward" target="_blank" rel="noopener">轨迹回放</a><a href="http://127.0.0.1:8791/" target="_blank" rel="noopener">机载监看</a><a href="http://127.0.0.1:8789/" target="_blank" rel="noopener">发车后监看 ↗</a></nav><p id="meta"></p></footer>
+</main><script>
+'use strict';
+const D=__CFG__,key='__KEY__',$=id=>document.getElementById(id),put=(id,t)=>$(id).textContent=t;
+put('robot','大头　·　Vbot　/　'+D.ip);put('meta',D.map+'　·　实测首程 47 个路径点');put('length',D.length.toFixed(1)+' m');
+const svg=(type,attr,value)=>{let e=document.createElementNS('http://www.w3.org/2000/svg',type);for(let [k,v] of Object.entries(attr))e.setAttribute(k,v);if(value)e.textContent=value;$('map').append(e)};
+const project=([id,x,y])=>[390+x*4.42,87-y*4.42];
+for(let x=14;x<460;x+=22.1)svg('path',{d:'M'+x+' 0v240',stroke:'#1a4046'});
+for(let y=7;y<240;y+=22.1)svg('path',{d:'M0 '+y+'h460',stroke:'#1a4046'});
+svg('polyline',{points:D.steps.map(project).map(p=>p.join(',')).join(' '),fill:'none',stroke:'#69dcc4','stroke-width':3.3,'stroke-linejoin':'round'});
+for(const p of D.steps){
+ const id=p[0],[x,y]=project(p);
+ if(['BIN1','BIN2','BIKE','FIRE','ROAD','GREEN'].includes(id)){svg('rect',{x:x-3.5,y:y-3.5,width:7,height:7,fill:'#ffbb70',transform:'rotate(45 '+x+' '+y+')'});continue}
+ if(!['S','END','P1','P2','P3','P4','P5'].includes(id))continue;
+ svg('circle',{cx:x,cy:y,r:5,fill:'#173b40',stroke:'#b5fbee','stroke-width':3});
+ let dx=id==='P5'?16:id==='P4'?-3:-10,dy=id==='END'?-15:id==='P5'?5:id==='S'?-14:25;
+ svg('text',{x:x+dx,y:y+dy,fill:'white','font-size':14,'font-weight':600},id==='END'?'终点':id==='S'?'起点':id);
+}
+let ticket=null,last=0,busy='',data=null,serial=0;
+const pointNames={P1:'P1',P2:'P2',P3:'P3',P4:'P4',P5:'P5',BIN1:'一号垃圾桶',BIN2:'二号垃圾桶',BIKE:'自行车',ROAD:'道路障碍',FIRE:'火源观察点',GREEN:'绿化带',END:'终点'};
+const pointIds=D.steps.map(p=>p[0]).filter(id=>Object.hasOwn(pointNames,id));
+let receiptKey='';
+function receiptPart(tag,text,cls=''){
+ const el=document.createElement(tag);el.textContent=text;el.className=cls;return el;
+}
+function showReceipts(events){
+ const next=JSON.stringify(events);
+ if(next===receiptKey)return;
+ receiptKey=next;
+ const byId=new Map(events.map(e=>[e.id,e]));
+ $('receipts').replaceChildren(...pointIds.map(id=>{
+  const e=byId.get(id),line=receiptPart('div','','receipt'),title=receiptPart('b',pointNames[id]);
+  if(e?.time)title.append(receiptPart('small',e.time));
+  line.append(title);
+  if(!e){line.append(receiptPart('span','待到达','soft'));return line}
+  const voice=e.voice||'待播报',photo=e.photo||'待拍照';
+  line.append(receiptPart('span',voice,voice==='播放完成'?'signal':'warn'));
+  if(photo==='已保存'&&typeof e.url==='string'&&/^\/evidence\/[a-zA-Z0-9_-]+\/[A-Z0-9]+\.jpg$/.test(e.url)&&e.url.endsWith('/'+id+'.jpg')){
+   const a=receiptPart('a','查看照片 ↗');a.href=e.url;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','查看'+pointNames[id]+'照片');line.append(a)
+  }else line.append(receiptPart('span',photo,photo==='已保存'?'signal':'warn'));
+  return line;
+ }));
+}
+function renderArrival(s){
+ const a=s.arrival,active=!!a?.running,ready=active&&a.ready;
+ const events=a?.events||[],prev=events[events.length-1];
+ const locked=!a||busy||s.operation||s.terminal;
+ $('arrival-start').disabled=!!locked||active;
+ $('arrival-stop').disabled=!active||!!busy||!!s.operation;
+ $('arrival-new').disabled=!!locked||active||!a.round;
+ put('arrival-start',active?'已开启':a?.round?'继续监听':'开启监听');
+ put('arrivalStatus',!a?'连接中断':ready?'监听中':active?'等待就绪':a.round?'已暂停':'未开启');
+ $('arrivalStatus').className='status '+(ready?'good':'alert');
+ put('arrivalReason',!a?'监听状态未知，请检查控制台连接。':a.reason||(ready?'等待到点':active?'正在连接大头…':'开启后按机载位置自动触发。'));
+ put('nearest','最近点 '+(ready&&Number.isFinite(a.distance)&&pointNames[a.nearest]?pointNames[a.nearest]+' · '+a.distance.toFixed(2)+' m':'—'));
+ put('arrivalRadius',Number.isFinite(a?.radius)?'触发半径 '+Math.round(a.radius*100)+' cm':'');
+ put('arrivedCount',a?events.length+' / '+pointIds.length:'—');
+ put('voiceCount',a?events.filter(e=>e.voice==='播放完成').length:'—');
+ put('photoCount',a?events.filter(e=>e.photo==='已保存').length:'—');
+ put('recent',!a?'':prev?'最近到达 '+(pointNames[prev.id]||prev.id)+' · '+prev.voice+' · '+prev.photo:'本轮尚无记录');
+ $('arrivalLog').hidden=!a;
+ if(a)showReceipts(events);
+}
+function render(s){
+ const online=!!s.online,loc=s.loc,available=online&&!busy&&!s.operation&&!s.terminal;
+ const listening=!!s.arrival?.running;
+ // Only a display hint. Navigation still uses the original session and preflight.
+ const passiveFix=online&&loc===3&&listening&&s.arrival.ready&&s.sensors;
+ const validFix=s.tracked||passiveFix;
+ const mismatch=passiveFix&&!s.same;
+ const locked=!available||listening||!s.ready||!ticket||s.seconds<1;
+ $('check').disabled=!available||listening;$('relocate').disabled=!available||!s.reloc;$('launch').disabled=locked;
+ put('network',online?'大头在线 · '+s.battery+'%':'设备数据过期');
+ $('network').className='badge '+(online?'good':'alert');
+ put('status',s.terminal?'发车终端已打开':busy||s.operation?'操作中':listening?'监听模式 · 发车锁定':!locked?'待现场发令':!s.ready?'发车锁定':'待赛前检查');
+ $('status').className='status '+(!locked?'good':'alert');
+ put('reason',s.terminal?'请在现场终端操作，查看真实执行状态。':mismatch?'V2 已定位，里程计会话与实测首程不一致。可监听到点，自主发车未通过。':s.reason||(listening?'自主发车前请先暂停到点监听。':'')||(locked?'机载定位有效，请完成赛前检查。':'预检通过，请在 '+s.seconds+' 秒内打开发车终端。'));
+ put('slam',!online?'无数据':validFix?'跟踪正常':({0:'未定位',1:'初始化',2:'等待定位',3:'地图不符',4:'已丢失',5:'搜索中',6:'重定位失败'})[loc]||'状态未知');
+ $('slam').className=validFix?'signal':'warn';
+ put('statecode',online?'loc = '+loc+'　/　要求 3':'等待机载数据');
+ const c=s.cloud;let cm=c?.cm,deg=c?.deg;
+ if(s.tracked){cm=Math.round(100*Math.hypot(s.pose[0]-D.start[0],s.pose[1]-D.start[1]));deg=Math.abs((s.pose[2]-D.start[2]+540)%360-180).toFixed(1)}
+ put('metricName',s.tracked?'机载起点偏差':'本机点云估算');
+ put('offset',Number.isFinite(cm)?cm+' cm · '+deg+'°':'—');
+ put('cloudTime',s.tracked?'距机载路线起点':c?.time?c.time+' · 仅作参考':'等待有效点云');
+ const saved=c?.confirmed,match=saved?.length===3&&saved.every((v,i)=>Math.abs(v-D.start[i])<.00001);
+ put('selection',match?'本机所选机位与五点首程配置的起点一致。':saved?'本机标记距首程起点约 '+Math.round(Math.hypot(saved[0]-D.start[0],saved[1]-D.start[1])*100)+' 厘米。发车以已部署的起点为准。':'本机点云与机载定位分别核对。');
+ put('fresh',online?'监看延迟 '+s.age.toFixed(1)+' 秒':'离线');
+ put('mapstate',!online?'—':(s.same||passiveFix)?'已加载 · V2':'不匹配');
+ put('sensors',!online?'—':s.sensors?'持续更新':'待检查');
+ put('health',!online?'—':s.posture+(s.steady?' · 停稳':' · 待停稳')+(s.healthy?'':' · 待核对'));
+ put('last',s.last?s.last.time+(s.last.ok?' · 通过':' · 未通过'):'尚未检查');
+ if(!busy)put('notice',listening?'真机仅监听位置，遥控或原厂导航经过目标点会播报并拍照。':s.message||'请检查监看连接。');
+ renderArrival(s);
+}
+function offline(){ticket=null;render({reason:'连接中断，未开放发车。'})}
+async function refresh(){
+ const n=serial;
+ try{
+  const s=await(await fetch('/state',{cache:'no-store',signal:AbortSignal.timeout(2600)})).json();
+  if(n!==serial)return;
+  last=performance.now();data=s;if(!s.seconds&&!busy)ticket=null;render(s)
+ }catch{if(n===serial)offline()}
+}
+async function run(op){
+ if(busy||$(op).disabled||!data||performance.now()-last>3000)return;
+ if(op==='relocate'&&!confirm('仅在 V2 原地搜索一次。请确认大头站稳、现场有人持急停且没有其他控制任务。不会行走或自动发车。'))return;
+ const isArrival=op.startsWith('arrival-');
+ if(op==='arrival-new'){
+  if(!confirm('开始新一轮监听？所有点位都能再次触发。如果大头已经在点位内，可能立即播报并拍照。'))return;
+  if(performance.now()-last>3000){
+   await refresh();
+   if(!data||performance.now()-last>3000||$(op).disabled)return;
+  }
+ }
+ const payload=op==='launch'?{ticket}:{};
+ ticket=null;busy=op;serial++;render(data);
+ if(isArrival)put('arrivalNotice','正在更新到点监听…');
+ else put('notice',op==='check'?'正在检查机载定位、站姿、净空与相机…':op==='launch'?'正在核对发车条件并打开现场终端…':'正在复核站姿并请求同图搜索，约 30 秒。');
+ try{
+  const r=await fetch('/'+op,{method:'POST',redirect:'error',cache:'no-store',headers:{'X-Race-Token':key,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(98000)});
+  const d=await r.json();
+  if(op==='check'&&r.ok&&d.ok===true)ticket=d.ticket;
+  if(isArrival)put('arrivalNotice',r.ok&&d.ok?'':d.message||'未完成操作，请核对监听状态。');
+  else put('notice',d.message)
+ }catch{put(isArrival?'arrivalNotice':'notice','未收到结果，请核实设备与终端状态。')}
+ finally{busy='';serial++;await refresh()}
+}
+for(let k of ['check','launch','relocate','arrival-start','arrival-stop','arrival-new'])$(k).onclick=()=>run(k);
+window.addEventListener('pagehide',()=>{ticket=null});
+async function tick(){await refresh();setTimeout(tick,800)}
+setInterval(()=>{if(performance.now()-last>3200)offline()},650);tick();
+</script></body></html>

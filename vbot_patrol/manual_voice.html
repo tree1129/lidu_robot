@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大头 · 手动播报</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#112e30;--green:#067863;--line:#d8e4e1}
+body{margin:0;background:#f3f7f5;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{width:min(1040px,93%);margin:auto;padding:clamp(18px,5vh,58px) 0 18px}
+header,.row,.logo,.status,.top,.feedback,.switch{display:flex;align-items:center}
+header,.row,.top{justify-content:space-between;gap:12px}
+.logo{gap:13px;font-weight:650;font-size:17px}
+.brand{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--ink);color:#a6f1cf}
+svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.status{background:#fff0d5;color:#8b5714;font-size:14px;font-weight:600;gap:9px;padding:9px 15px;border-radius:32px}
+.status:before{content:"";background:currentColor;width:8px;height:8px;border-radius:50%}
+.online{background:#daf2e8;color:#016c57}
+.row{margin:clamp(22px,5vh,54px) 0 22px;align-items:flex-end}
+h1{margin:0 0 8px;font-size:clamp(28px,3.4vw,40px);letter-spacing:-1px}
+p{margin:0;font-size:15px;color:#59706e;line-height:1.6}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid #249886;outline-offset:3px}
+.switch{padding:4px;border-radius:14px;background:#e2ebe8}
+.switch button{border:0;border-radius:10px;color:#506b67;background:transparent;font-size:15px;font-weight:600;min-width:96px;padding:11px 15px}
+.switch [aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 2px 5px #103f3212}
+#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pad{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:clamp(18px,2.6vh,28px);border:1px solid var(--line);border-radius:21px;background:white;box-shadow:0 3px 5px #102f2406;color:inherit;transition:background .15s,border-color .15s,transform .15s}
+.num{display:grid;place-items:center;font:bold 24px/1 ui-rounded,-apple-system,sans-serif;border-radius:13px;background:#e5f5ee;color:#026857;width:46px;height:46px}
+.pad svg{color:var(--green);width:26px;height:26px}
+.pad b{margin:clamp(16px,3vh,34px) 0 6px;font-size:clamp(21px,2.2vw,27px);letter-spacing:.02em}
+.words{font-size:14px;line-height:1.55;color:#59706e}
+@media(hover:hover){.pad:enabled:hover{background:#f8fffc;border-color:#159077;transform:translateY(-2px)}}
+.pad:enabled:active{transform:scale(.98)}
+.pad:disabled{cursor:default}
+.pad.active{background:#086d5c;color:#fff;border-color:#086d5c}
+.pad.active svg,.active .words{color:#dcfff4}
+#keys.offline .pad{opacity:.58}
+.feedback{background:#133636;color:white;border-radius:19px;gap:18px;padding:19px 24px;margin-top:20px;min-height:92px}
+.feedback .brand{background:#25504d;flex-shrink:0}
+.feedback strong{font-size:17px}
+.feedback p{font-size:14px;color:#c2d6d2;margin-top:4px}
+time{margin-left:auto;font:14px ui-monospace,monospace;color:#c0dcd5}
+footer{margin-top:16px;font-size:13px;color:#607773;line-height:1.7}
+footer a{color:#106951;text-underline-offset:3px}
+@media(max-width:720px){
+main{width:92%;padding-top:18px}.row{align-items:stretch;flex-direction:column;margin:20px 0 13px}
+.logo{font-size:15px;gap:8px}.brand{width:35px;height:35px}.status{font-size:12px;padding:8px 10px}
+h1{margin-bottom:4px}p{font-size:13px}.switch button{flex:1;padding:9px}
+#keys{grid-template-columns:repeat(2,1fr);gap:10px}.pad{padding:14px;border-radius:16px}
+.num{width:34px;height:34px;border-radius:10px;font-size:19px}.pad svg{width:21px;height:21px}
+.pad b{font-size:19px;margin:12px 0 4px}.words{font-size:12px}
+.feedback{gap:10px;padding:14px;margin-top:14px;min-height:76px}.feedback strong{font-size:15px}.feedback p{font-size:12px}time{font-size:11px}
+}
+@media(min-width:721px) and (max-height:750px){
+main{padding:16px 0 10px}.row{margin:16px 0 14px;align-items:center}
+h1{font-size:28px;margin-bottom:3px}.logo{font-size:16px}.brand{width:36px;height:36px}
+#keys{gap:12px}.pad{padding:14px 18px;border-radius:17px}.num{width:36px;height:36px;font-size:20px;border-radius:10px}
+.pad b{font-size:20px;margin:10px 0 3px}.words{font-size:13px}
+.feedback{min-height:68px;margin-top:14px;padding:12px 18px;gap:13px}.feedback strong{font-size:16px}
+.feedback p{margin-top:2px;font-size:13px}footer{margin-top:9px;font-size:12px}
+}
+.feedback p{overflow-wrap:anywhere}
+#photo{color:#a0f1cd}
+#photo.error{color:#ffcf92}
+.tools,#shutter{display:flex;align-items:center;gap:10px}
+#shutter{border:0;background:#067863;color:white;border-radius:13px;padding:13px 18px;font-size:15px;font-weight:600;white-space:nowrap}
+#shutter:enabled:hover{background:#035c4c}
+#shutter:disabled{opacity:.5;cursor:default}
+#shutter svg{width:20px;height:20px}
+@media(max-width:820px){.tools .switch{flex:1}.tools{gap:6px}.switch button{min-width:0;padding:10px;font-size:14px}#shutter{padding:12px;gap:5px;font-size:14px}}
+@media(max-width:720px){.feedback .brand{display:none}.feedback{flex-wrap:wrap}.row p{font-size:12px}}
+</style>
+<svg style="display:none" aria-hidden="true">
+<symbol id="wave" viewBox="0 0 24 24"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></symbol>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5ZM15.4 8.4a5 5 0 0 1 0 7.2M18.5 5a9.5 9.5 0 0 1 0 14"/></symbol>
+</svg>
+<main>
+<header>
+<div class="logo"><span class="brand"><svg><use href="#wave"/></svg></span>丽都巡检　/　大头</div>
+<div class="status" id="status">连接大头中</div>
+</header>
+<section class="row">
+<div><h1>播报与拍照</h1><p>点选下方点位或按 1–6，播报并拍照。</p></div>
+<div class="tools">
+<div class="switch" role="group" aria-label="点位分组"><button aria-pressed="true">签到与终点</button><button aria-pressed="false">巡检点</button></div>
+<button id="shutter" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>只拍照</button>
+</div>
+</section>
+<div id="keys" class="offline"></div>
+<section class="feedback" role="status">
+<span class="brand"><svg><use href="#speaker"/></svg></span>
+<div><strong id="name">等待选择点位</strong><p id="result"></p><p id="photo"></p></div><time id="time"></time>
+</section>
+<footer>照片保存在本机「酒店」目录，按时间和点位命名。手动操作不控制行走或记录签到。自动监听可在 <a href="http://127.0.0.1:8798/" target="_blank" rel="noopener">比赛启动台</a> 暂停。</footer>
+</main>
+<script>
+const banks=__BANKS__, token="__TOKEN__";
+const $=id=>document.getElementById(id);
+const tabs=[...document.querySelectorAll('.switch button')];
+let bank=0, state=null, sending=false, version=0, warning='', fresh=0;
+function build(i){
+  bank=i;
+  tabs.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+  $('keys').replaceChildren(...banks[bank].map(([name,line],index)=>{
+    const b=document.createElement('button'), n=index+1;
+    b.className='pad'; b.disabled=true; b.setAttribute('aria-keyshortcuts',String(n));
+    b.innerHTML='<span class="top"><span class="num">'+n+'</span><svg aria-hidden="true"><use href="#speaker"/></svg></span><b>'+name+'</b><span class="words">'+line+'</span>';
+    b.onclick=()=>play(n);
+    return b;
+  }));
+  draw();
+}
+function draw(){
+  const s=state, last=s?.last;
+  $('status').textContent=s?.status||'正在连接播报台';
+  $('status').classList.toggle('online',!!s?.online&&!!s?.camera);
+  $('keys').classList.toggle('offline',!s?.online);
+  [...$('keys').children].forEach((b,i)=>{
+    b.disabled=sending||!s?.ready;
+    b.classList.toggle('active',!!s?.busy&&last?.bank===bank&&last.number===i+1);
+  });
+  tabs.forEach(b=>b.disabled=sending||!!s?.busy);
+  $('shutter').disabled=sending||!s?.shutter;
+  $('name').textContent=!last?'等待选择点位':last.bank===2?'手动拍照':last.number+' 键 · '+banks[last.bank][last.number-1][0];
+  $('result').textContent=warning||last?.result||'按键后，这里会显示播放结果和照片文件名。';
+  $('photo').textContent=last?.photo?(last.photo+' '+last.filename):'';
+  $('photo').classList.toggle('error',!!last?.photo&&!last.filename&&last.photo!=='拍照中');
+  $('time').textContent=last?.at||'';
+}
+async function update(number){
+  if(sending)return;
+  const request=++version, ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),2500);
+  const action=number!==undefined;
+  if(action){sending=true;warning='';draw()}
+  try{
+    const options={signal:ctl.signal,cache:'no-store'};
+    if(action)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-Voice-Key':token},
+      body:JSON.stringify({bank:number===0?2:bank,number,generation:state.generation})});
+    const res=await fetch(action?'/play':'/state',options);
+    if(request!==version)return;
+    if(res.status===403){warning='播报台已重启，请刷新页面。';return}
+    if(!res.ok&&res.status!==409)throw Error();
+    const data=await res.json();
+    if(request!==version)return;
+    if(res.status===409)warning='设备忙或状态已变化，本次未发送。';
+    state=data;fresh=Date.now();
+  }catch(e){
+    if(request===version){state=null;if(action)warning='连接中断，操作结果待确认。'}
+  }finally{
+    clearTimeout(timer);
+    if(request===version){sending=false;draw()}
+  }
+}
+function play(n){
+  if(!sending&&state?.ready&&Date.now()-fresh<1800)update(n);
+}
+tabs.forEach((b,n)=>b.onclick=()=>build(n));
+$('shutter').onclick=()=>{if(state?.shutter&&!sending&&Date.now()-fresh<1800)update(0)};
+document.addEventListener('keydown',e=>{
+  if(e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||document.hidden||!/^([1-6])$/.test(e.key))return;
+  e.preventDefault();play(Number(e.key));
+});
+build(0); update(); setInterval(()=>{if(!document.hidden)update()},450);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+</script>
+</html>

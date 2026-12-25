@@ -1,0 +1,43 @@
+{
+  "id": "V2_20261225_1014",
+  "map": "Lidu_V2_20261225_0911_4b7412",
+  "default": "forward",
+  "direction": "S→END",
+  "trial": "lidu-5",
+  "station_count": 5,
+  "observation_count": 6,
+  "odom_seq": 4,
+  "steps": 47,
+  "raw_samples": 2210,
+  "forward_length_m": 130.794,
+  "start": {
+    "id": "S",
+    "x": -0.169,
+    "y": 0.026,
+    "yaw": 0.07,
+    "radius": 0.28
+  },
+  "finish": {
+    "id": "END",
+    "x": -78.227,
+    "y": 11.978,
+    "yaw": 99.75,
+    "radius": 0.28
+  },
+  "preflight_required": true,
+  "auto_start": false,
+  "return_track": {
+    "allowed_action": "replay-only",
+    "direction": "END→S",
+    "display_points": 290,
+    "raw_samples": 3474,
+    "measured_polyline_m": 153.995,
+    "exact_frame_unique": false,
+    "includes_lost_localization": true
+  },
+  "program": "trial_1225_0957_five",
+  "source_data_hash": "c0209af1857ff39cdbe8d8cbf3ddd511e04e2808f5fee8f8dacde229cc02300f",
+  "device_source_sha256": "8ac0bb4e90c44aafeff479c6094892fd0e04ab3107ddc6e3b1733e9729dbe036",
+  "redacted": true,
+  "purpose": "公开复盘用副本，已替换网络地址。原机载路线单独校验。"
+}
