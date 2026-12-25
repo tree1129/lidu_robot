@@ -1,0 +1,48 @@
+{
+  "frame_id": "stereo_left",
+  "stamp": 1798161657.8716304,
+  "size": [
+    1280,
+    720
+  ],
+  "s": {
+    "version": "V1.6.0-17",
+    "mode": 2,
+    "loc": 0,
+    "odom": 2,
+    "map_status": 1,
+    "map": "",
+    "keyframes": 47,
+    "seq": 4,
+    "battery": 78.0,
+    "charging": false,
+    "fault": false,
+    "lidar": 9600,
+    "stamp": 1798161657.8010237,
+    "x": -24.77535534464995,
+    "y": -15.952592264010718,
+    "yaw": 2.3646538363774607,
+    "speed": 0.02194104840011304,
+    "turn": -0.0009706799990591916
+  },
+  "sync": 0.0706,
+  "map": "Lidu_V2_20261225_0911_4b7412",
+  "source": "mapping-draft",
+  "requested": "BIN1",
+  "file": "BIN1_20261225_092057.jpg",
+  "verified": false,
+  "point": {
+    "x": -24.769,
+    "y": -15.952,
+    "yaw": 135.49,
+    "stamp": 1798161646.6001813,
+    "distance": 49.32,
+    "keyframes": 47,
+    "verified": false,
+    "id": "BIN1",
+    "label": "停在通道内，面向右侧第一处垃圾桶"
+  },
+  "distance_from_point_m": 0.006,
+  "yaw_delta_deg": 0.01,
+  "sha256": "1b7422188cda9cc7ad685725b650d6565e2e10449ac7d6817120c0a7374dda0c"
+}

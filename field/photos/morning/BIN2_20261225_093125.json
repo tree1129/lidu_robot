@@ -1,0 +1,34 @@
+{
+  "frame_id": "stereo_left",
+  "stamp": 1798162285.8698053,
+  "size": [
+    1280,
+    720
+  ],
+  "s": {
+    "version": "V1.6.0-17",
+    "mode": 2,
+    "loc": 0,
+    "odom": 2,
+    "map_status": 1,
+    "map": "",
+    "keyframes": 100,
+    "seq": 4,
+    "battery": 75.0,
+    "charging": false,
+    "fault": false,
+    "lidar": 9600,
+    "stamp": 1798162285.7992635,
+    "x": -75.42823320941721,
+    "y": -13.35096691197507,
+    "yaw": 0.925775669789912,
+    "speed": 0.08712777120863283,
+    "turn": 1.4196587167411654e-05
+  },
+  "sync": 0.0704,
+  "map": "Lidu_V2_20261225_0911_4b7412",
+  "source": "mapping-draft",
+  "requested": "BIN2",
+  "file": "BIN2_20261225_093125.jpg",
+  "verified": false
+}

@@ -1,0 +1,33 @@
+{
+  "ok": false,
+  "read_only": true,
+  "scope": "静止起点采样，不验证实际制动、路线通行或导航坐标",
+  "expected_map": "Lidu_V2_20261225_0911_4b7412",
+  "expected_seq": 4,
+  "steps": 47,
+  "start_radius_m": 0.5,
+  "start_reference": [
+    -0.06564676727887292,
+    -0.14181764620996123,
+    -7.322043488725905
+  ],
+  "model_loaded": true,
+  "service_discovery": true,
+  "map": "Lidu_V2_20261225_0911_4b7412",
+  "seq": 0,
+  "battery": 37.0,
+  "state": [
+    3,
+    3,
+    2,
+    4
+  ],
+  "start_error_m": null,
+  "yaw_error_deg": null,
+  "position": null,
+  "speed": 0.043868073221477864,
+  "turn": 0.000537988105817546,
+  "stamp": 1798178298.4010594,
+  "blocked": false,
+  "error": "RuntimeError 起点检查未通过，不在起点范围"
+}

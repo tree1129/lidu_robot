@@ -1,0 +1,48 @@
+{
+  "frame_id": "stereo_left",
+  "stamp": 1798161829.8712301,
+  "size": [
+    1280,
+    720
+  ],
+  "s": {
+    "version": "V1.6.0-17",
+    "mode": 2,
+    "loc": 0,
+    "odom": 2,
+    "map_status": 1,
+    "map": "",
+    "keyframes": 72,
+    "seq": 4,
+    "battery": 77.0,
+    "charging": false,
+    "fault": false,
+    "lidar": 9600,
+    "stamp": 1798161829.7996297,
+    "x": -50.05639328827757,
+    "y": -18.822333590524742,
+    "yaw": 2.9391244397422938,
+    "speed": 0.0382719366097014,
+    "turn": 0.0011203808881148991
+  },
+  "sync": 0.0716,
+  "map": "Lidu_V2_20261225_0911_4b7412",
+  "source": "mapping-draft",
+  "requested": "FIRE",
+  "file": "FIRE_20261225_092349.jpg",
+  "verified": false,
+  "point": {
+    "x": -50.048,
+    "y": -18.822,
+    "yaw": 168.25,
+    "stamp": 1798161819.9992275,
+    "distance": 75.79,
+    "keyframes": 72,
+    "verified": false,
+    "id": "FIRE",
+    "label": "正面观察右侧灯杆底部"
+  },
+  "distance_from_point_m": 0.008,
+  "yaw_delta_deg": 0.15,
+  "sha256": "3d77a51f5b8ce0d117034d8de64f77e8601c1710aadec4fb4c6e0cfacc45e560"
+}

@@ -18,7 +18,7 @@ __pycache__/
 .idea/
 .vscode/
 大头地址.txt
-大头_*.jpg
+/大头_*.jpg
 vbot_patrol/runtime/
 vbot_patrol/arm64/
 vbot_patrol/models/*.onnx

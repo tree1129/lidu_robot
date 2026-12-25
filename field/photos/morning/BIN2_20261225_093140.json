@@ -1,0 +1,48 @@
+{
+  "frame_id": "stereo_left",
+  "stamp": 1798162300.0697048,
+  "size": [
+    1280,
+    720
+  ],
+  "s": {
+    "version": "V1.6.0-17",
+    "mode": 2,
+    "loc": 0,
+    "odom": 2,
+    "map_status": 1,
+    "map": "",
+    "keyframes": 100,
+    "seq": 4,
+    "battery": 74.0,
+    "charging": false,
+    "fault": false,
+    "lidar": 9600,
+    "stamp": 1798162299.999564,
+    "x": -75.43482724692832,
+    "y": -13.349948260496413,
+    "yaw": 0.9250828189102288,
+    "speed": 0.054128040476520554,
+    "turn": -7.428540400585253e-06
+  },
+  "sync": 0.0701,
+  "map": "Lidu_V2_20261225_0911_4b7412",
+  "source": "mapping-draft",
+  "requested": "BIN2",
+  "file": "BIN2_20261225_093140.jpg",
+  "verified": false,
+  "point": {
+    "x": -75.426,
+    "y": -13.357,
+    "yaw": 53.02,
+    "stamp": 1798162294.6003132,
+    "distance": 105.88,
+    "keyframes": 100,
+    "verified": false,
+    "id": "BIN2",
+    "label": "正对右侧第二处垃圾桶"
+  },
+  "distance_from_point_m": 0.011,
+  "yaw_delta_deg": 0.02,
+  "sha256": "82f2ab8ec1ab4d5c84c8e9eb82229cfa2d571826e87bd6d6091c23bf474ab36d"
+}

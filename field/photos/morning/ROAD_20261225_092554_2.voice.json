@@ -1,0 +1,21 @@
+{
+  "stamp": 1798162064.62556,
+  "speech": "前方有障碍物，请注意绕行。",
+  "accepted": 1798162064.6536074,
+  "voice": "播放完成",
+  "finish": 1798162068.8375223,
+  "map": "Lidu_V2_20261225_0911_4b7412",
+  "point": {
+    "x": -58.371,
+    "y": -20.132,
+    "yaw": -161.12,
+    "stamp": 1798161934.3991768,
+    "distance": 84.26,
+    "keyframes": 80,
+    "verified": false,
+    "id": "ROAD",
+    "label": "在障碍前安全距离停车，正对路障"
+  },
+  "photo": "ROAD_20261225_092554_2.jpg",
+  "source": "operator-request"
+}

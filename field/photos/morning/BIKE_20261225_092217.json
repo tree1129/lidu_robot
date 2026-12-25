@@ -1,0 +1,48 @@
+{
+  "frame_id": "stereo_left",
+  "stamp": 1798161737.8714426,
+  "size": [
+    1280,
+    720
+  ],
+  "s": {
+    "version": "V1.6.0-17",
+    "mode": 2,
+    "loc": 0,
+    "odom": 2,
+    "map_status": 1,
+    "map": "",
+    "keyframes": 59,
+    "seq": 4,
+    "battery": 77.0,
+    "charging": false,
+    "fault": false,
+    "lidar": 9600,
+    "stamp": 1798161737.8006036,
+    "x": -36.807072640890226,
+    "y": -19.560304272974605,
+    "yaw": -1.592286473201226,
+    "speed": 0.03270364135941305,
+    "turn": -0.001356207714295332
+  },
+  "sync": 0.0708,
+  "map": "Lidu_V2_20261225_0911_4b7412",
+  "source": "mapping-draft",
+  "requested": "BIKE",
+  "file": "BIKE_20261225_092217.jpg",
+  "verified": false,
+  "point": {
+    "x": -36.819,
+    "y": -19.558,
+    "yaw": -91.26,
+    "stamp": 1798161726.4015596,
+    "distance": 62.29,
+    "keyframes": 59,
+    "verified": false,
+    "id": "BIKE",
+    "label": "正面观察左侧自行车区域"
+  },
+  "distance_from_point_m": 0.012,
+  "yaw_delta_deg": 0.03,
+  "sha256": "f332221dc5408cb0cf7d1634eb0d4f9f9d39a763750c3b3ecd8f88ddbdff7b25"
+}

@@ -1,0 +1,48 @@
+{
+  "frame_id": "stereo_left",
+  "stamp": 1798162412.6692512,
+  "size": [
+    1280,
+    720
+  ],
+  "s": {
+    "version": "V1.6.0-17",
+    "mode": 2,
+    "loc": 0,
+    "odom": 2,
+    "map_status": 1,
+    "map": "",
+    "keyframes": 115,
+    "seq": 4,
+    "battery": 74.0,
+    "charging": false,
+    "fault": false,
+    "lidar": 9600,
+    "stamp": 1798162412.5993965,
+    "x": -75.30372098456202,
+    "y": 1.741712304825751,
+    "yaw": 1.0155340431116233,
+    "speed": 0.033479326776444385,
+    "turn": -0.0004659299162643729
+  },
+  "sync": 0.0698,
+  "map": "Lidu_V2_20261225_0911_4b7412",
+  "source": "mapping-draft",
+  "requested": "GREEN",
+  "file": "GREEN_20261225_093332.jpg",
+  "verified": false,
+  "point": {
+    "x": -75.295,
+    "y": 1.739,
+    "yaw": 58.19,
+    "stamp": 1798162401.6016066,
+    "distance": 120.65,
+    "keyframes": 115,
+    "verified": false,
+    "id": "GREEN",
+    "label": "正对右侧草坪与泥土地交界"
+  },
+  "distance_from_point_m": 0.009,
+  "yaw_delta_deg": 0.0,
+  "sha256": "a8b356b3fbff74b44d447f8c0c57b4a9bad3d04dbdfbdc9d9d81e0f2a3ef91f8"
+}

@@ -1,0 +1,21 @@
+{
+  "stamp": 1798161850.1353846,
+  "speech": "此处有异常火源。",
+  "accepted": 1798161850.1540751,
+  "voice": "播放完成",
+  "finish": 1798161853.5105557,
+  "map": "Lidu_V2_20261225_0911_4b7412",
+  "point": {
+    "x": -50.048,
+    "y": -18.822,
+    "yaw": 168.25,
+    "stamp": 1798161819.9992275,
+    "distance": 75.79,
+    "keyframes": 72,
+    "verified": false,
+    "id": "FIRE",
+    "label": "正面观察右侧灯杆底部"
+  },
+  "photo": "FIRE_20261225_092349.jpg",
+  "source": "operator-request"
+}

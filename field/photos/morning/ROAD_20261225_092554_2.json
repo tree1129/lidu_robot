@@ -1,0 +1,99 @@
+{
+  "scan_ts": 1798161954.2016985,
+  "frame_id": "stereo_left",
+  "stamp": 1798161954.2709153,
+  "size": [
+    1280,
+    720
+  ],
+  "s": {
+    "version": "V1.6.0-17",
+    "mode": 2,
+    "loc": 0,
+    "odom": 2,
+    "map_status": 1,
+    "map": "",
+    "keyframes": 80,
+    "seq": 4,
+    "battery": 76.0,
+    "charging": false,
+    "fault": false,
+    "lidar": 9600,
+    "stamp": 1798161954.2016165,
+    "x": -58.37877356132932,
+    "y": -20.120363547802715,
+    "yaw": -2.8124341771133015,
+    "speed": 0.01554906574123064,
+    "turn": -0.0019557455951179905
+  },
+  "sync": 0.0692,
+  "map": "Lidu_V2_20261225_0911_4b7412",
+  "source": "mapping-draft",
+  "requested": "ROAD",
+  "file": "ROAD_20261225_092554_2.jpg",
+  "verified": false,
+  "point": {
+    "x": -58.371,
+    "y": -20.132,
+    "yaw": -161.12,
+    "stamp": 1798161934.3991768,
+    "distance": 84.26,
+    "keyframes": 80,
+    "verified": false,
+    "id": "ROAD",
+    "label": "在障碍前安全距离停车，正对路障"
+  },
+  "detection": [
+    {
+      "category": "正常环境",
+      "score": 0.4208,
+      "region": [
+        0,
+        0,
+        720,
+        720
+      ],
+      "size": [
+        1280,
+        720
+      ],
+      "quality": 59.29,
+      "usable": true
+    },
+    {
+      "category": "正常环境",
+      "score": 0.5889,
+      "region": [
+        280,
+        0,
+        1000,
+        720
+      ],
+      "size": [
+        1280,
+        720
+      ],
+      "quality": 66.24,
+      "usable": true
+    },
+    {
+      "category": "道路障碍",
+      "score": 0.6293,
+      "region": [
+        560,
+        0,
+        1280,
+        720
+      ],
+      "size": [
+        1280,
+        720
+      ],
+      "quality": 68.88,
+      "usable": true
+    }
+  ],
+  "sha256": "4a7f21b62067e3f26ba14be55059b6235d2c05f57f255a9aae519cae912681bb",
+  "lidar_frame": "base_link",
+  "lidar_format": "little endian float32 xyz in meters"
+}
